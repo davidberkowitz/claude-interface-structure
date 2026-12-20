@@ -1,0 +1,399 @@
+<title>Claude Web Interface Anatomy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column, mono used as the voice of literal UI labels */
+:root{
+  --paper:#F2F3F4;
+  --surface:#FFFFFF;
+  --ink:#191C1F;
+  --muted:#5C646B;
+  --line:#D6DADD;
+  --accent:#0F7A85;
+  --accent-soft:#D7EBED;
+  --cool:#0F7A85;
+  --new:#0F7A85;
+  --new-soft:#D7EBED; --neutral:#44504B; --neutral-soft:#E7E9E6;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111416;
+    --surface:#191D20;
+    --ink:#E8EAEB;
+    --muted:#9AA3A9;
+    --line:#2C3236;
+    --accent:#4FB8C4;
+    --accent-soft:#10272A;
+    --cool:#4FB8C4;
+    --new:#4FB8C4;
+    --new-soft:#10272A; --neutral:#9FB0A9; --neutral-soft:#242A27;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111416;
+  --surface:#191D20;
+  --ink:#E8EAEB;
+  --muted:#9AA3A9;
+  --line:#2C3236;
+  --accent:#4FB8C4;
+  --accent-soft:#10272A;
+  --cool:#4FB8C4;
+  --new:#4FB8C4;
+  --new-soft:#10272A; --neutral:#9FB0A9; --neutral-soft:#242A27;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+.ic{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:16px;
+  line-height:1.62;
+  margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:0 64px;
+}
+.wrap{max-width:760px;margin:0 auto}
+header.top{padding-block:44px 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);margin:0 0 14px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:0 0 14px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.dek{font-size:17px;color:var(--muted);margin:0 0 20px;max-width:58ch}
+.byline{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+figure{margin:28px 0 0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:3px}
+figcaption{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.6}
+nav.toc{margin:28px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:3px}
+nav.toc h2{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+nav.toc ol{margin:0;padding-left:20px;font-size:14.5px}
+nav.toc li{margin-bottom:4px}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+nav.toc a:hover{border-color:var(--neutral);color:var(--neutral)}
+section{padding-block:38px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(21px,4.4vw,27px);line-height:1.2;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sec-num{font-family:var(--font-mono);font-size:11.5px;color:var(--neutral);letter-spacing:.14em;display:block;margin-bottom:9px}
+.sec-kind{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:0 0 18px}
+h3{font-size:16.5px;margin:26px 0 6px;font-weight:600}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:7px}
+code,.ui{font-family:var(--font-mono);font-size:.875em;background:var(--neutral-soft);color:var(--neutral);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:430px;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:none}
+.note{border-left:2px solid var(--cool);padding:2px 0 2px 15px;margin:0 0 16px;color:var(--muted);font-size:15px}
+.flag{border-left:2px solid var(--accent);padding:2px 0 2px 15px;margin:0 0 16px;font-size:15px}
+.flag strong{color:var(--accent)}
+.pillrow{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.pill{font-family:var(--font-mono);font-size:11.5px;border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:4px 9px;border-radius:999px}
+.pill.ga{border-color:var(--new);color:var(--new);background:var(--new-soft)}
+.delta{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:18px;margin:28px 0 0}
+.delta h2{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--new);margin:0 0 12px;font-weight:500}
+.delta ul{margin:0;padding-left:19px;font-size:14.5px}
+.delta li{margin-bottom:8px}
+.tag{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;background:var(--new-soft);color:var(--new);padding:2px 6px;border-radius:2px;white-space:nowrap;margin-right:5px}
+.tag.gone{background:var(--accent-soft);color:var(--accent)}
+footer{padding-block:34px}
+footer p{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8}
+a{color:var(--neutral)}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg> Interface teardown · v2 · December 2026</p>
+  <h1>Claude Web Interface Anatomy</h1>
+  <p class="dek">What every section of the claude.ai chat app is, what it holds, who it is for, and where it quietly breaks. Revised 20 December 2026; verified against the changelog through 19 December. The first version of this page was five weeks old and already wrong in six places — the changelog shipped 128 entries in that window.</p>
+  <p class="byline">
+    By David Berkowitz<br>
+    Research: Anthropic Claude · Images: Google Gemini Nano Banana
+  </p>
+
+  <figure>
+    <img src="hero.png" alt="Isometric exploded wireframe of a chat interface showing three panels: a left navigation rail, a centre conversation thread, and a right-hand output panel.">
+    <figcaption>NBP-1 · The three-panel model: navigation rail, conversation thread, output surface. Everything below hangs off one of these three.</figcaption>
+  </figure>
+
+  <div class="delta">
+    <h2>What changed since 14 November</h2>
+    <ul>
+      <li><span class="tag">Renamed</span>The sidebar's <span class="ui">Artifacts</span> row is now <span class="ui">Your library</span>, holding chats and artifacts together — Free, Pro, Max, Ultra on web and Desktop only. Team, Enterprise and mobile still say <span class="ui">Artifacts</span>. (14 Dec)</li>
+      <li><span class="tag">Resolved</span>The Projects contradiction I flagged in v1 is gone: beta Projects reached Team and Enterprise on 30 Nov.</li>
+      <li><span class="tag">Done</span>The <span class="ui">Customize</span> → <span class="ui">Plugins</span> consolidation finished — Team 30 Nov, Enterprise 7 Dec.</li>
+      <li><span class="tag">GA</span>Sheets, Whiteboards, Motion and Data all left beta on 17 Dec. The artifact template set has no betas left.</li>
+      <li><span class="tag">GA</span>Two more Plugins items went GA on 18 Dec: MCP-delivered skills (on by default for Pro, Max, Ultra) and file transfer through connectors.</li>
+      <li><span class="tag gone">Closed</span>Standalone <code>claude.ai/design</code> shut down 14 Dec; Claude Science's standalone app is closing too. Both fold into chat.</li>
+      <li><span class="tag">New</span>An <span class="ui">Explore</span> page (beta, 9 Dec), moving chats into projects (beta, 14 Dec), and an <span class="ui">Auto</span> model router for Enterprise (14 Dec).</li>
+      <li><span class="tag">Reversed</span>My v1 claim that there is no web-search control is now dated: web search turns on by default for Enterprise orgs without a saved setting on 15 Jan 2027.</li>
+    </ul>
+  </div>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#model">The structural model</a></li>
+      <li><a href="#rail">Navigation rail</a></li>
+      <li><a href="#composer">Composer</a></li>
+      <li><a href="#canvas">Conversation canvas</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#library">Your library / Artifacts</a></li>
+      <li><a href="#plugins">Plugins</a></li>
+      <li><a href="#settings">Settings</a></li>
+      <li><a href="#adjacent">Adjacent surfaces</a></li>
+      <li><a href="#rigor">Where this is shaky</a></li>
+      <li><a href="#three">New / confirmed / contradicted</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="model">
+  <span class="sec-num">01</span>
+  <h2>The structural model</h2>
+  <p class="sec-kind">Category: mental model · Purpose: makes the rest predictable</p>
+  <p>The interface is not organised by feature. It is organised by <strong>how long a thing lives</strong>. That single axis explains almost every placement decision, and it survived a very busy five weeks intact.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Lifespan</th><th>Where it lives</th><th>What it is</th></tr>
+    <tr><td>One turn</td><td>Composer</td><td>Model choice, attachments, output type, permission mode</td></tr>
+    <tr><td>One conversation</td><td>Canvas + side panel</td><td>The thread, its files, its artifacts</td></tr>
+    <tr><td>One body of work</td><td>Projects</td><td>Knowledge, instructions, scoped history, parallel threads</td></tr>
+    <tr><td>Everything you make</td><td>Your library</td><td>Chats and artifacts in one place</td></tr>
+    <tr><td>Every conversation</td><td>Plugins + Settings</td><td>Skills, connectors, memory, personal instructions</td></tr>
+  </table></div>
+  <p>When something feels hard to find, it is almost always because you are looking for it at the wrong lifespan. People hunt for a connector inside a chat when it is installed account-wide; they hunt for an instruction in Settings when it belongs to one project.</p>
+  <div class="note">December sharpened the fourth row. Renaming <span class="ui">Artifacts</span> to <span class="ui">Your library</span> and putting chats in it is an admission that "the thing I made" and "the conversation where I made it" are the same retrieval problem. The model held; the label caught up to it.</div>
+  <h3>The December pattern: absorption</h3>
+  <p>Three standalone surfaces folded into chat in three weeks — Cowork in September, Claude Design on 14 December, Claude Science in early December. Anthropic is collapsing separate products into the conversation and pushing differentiation into output types instead. If you are betting on where a Claude feature will live in six months, bet on "inside a chat."</p>
+</section>
+
+<section id="rail">
+  <span class="sec-num">02</span>
+  <h2>Navigation rail</h2>
+  <p class="sec-kind">Category: wayfinding · Purpose: switch between bodies of work, not between tools</p>
+  <p>The left rail is persistent and shallow — one level deep by design. Its entries, top to bottom:</p>
+  <ul>
+    <li><strong>New chat.</strong> The default action, placed first because the app assumes most sessions are throwaway.</li>
+    <li><strong>Search / Recents.</strong> One list: quick questions and long-running tasks interleaved. No separate task queue.</li>
+    <li><strong>Projects.</strong> Workspaces with their own knowledge and history. See §05.</li>
+    <li><strong>Your library</strong> (Free, Pro, Max, Ultra on web and Desktop) or <strong>Artifacts</strong> (Team, Enterprise, mobile). Sits between Projects and Scheduled. See §06.</li>
+    <li><strong>Scheduled.</strong> Recurring and deferred tasks.</li>
+    <li><strong>Code.</strong> The Claude Code surface, including SSH sessions since 15 December.</li>
+    <li><strong>Plugins</strong> (formerly <span class="ui">Customize</span>). Consolidation complete on every plan. See §07.</li>
+    <li><strong>Explore</strong> (beta since 9 December) — a discovery page fronted by an "I'm in the mood for" menu.</li>
+    <li><strong>Account / Settings</strong>, bottom-anchored.</li>
+  </ul>
+  <h3>What the rail is actually doing</h3>
+  <p>It separates <em>ephemeral</em> from <em>durable</em>. Chats are listed; everything above the list is a container that outlives any chat.</p>
+  <div class="flag"><strong>Live inconsistency.</strong> The same row is called <span class="ui">Your library</span> on consumer plans and <span class="ui">Artifacts</span> on Team, Enterprise and every mobile app. If you write documentation, train a team, or record a walkthrough right now, you are documenting one of two interfaces. Say which.</div>
+  <div class="flag"><strong>Blind spot, unchanged.</strong> There is still no archive or folder for chats. Volume is handled by search. The 14 December "move chats into projects" beta is the first real structural answer, and it is Pro/Max/Ultra only.</div>
+</section>
+
+<section id="composer">
+  <span class="sec-num">03</span>
+  <h2>Composer</h2>
+  <p class="sec-kind">Category: per-turn control surface · Purpose: everything that changes one request</p>
+  <p>The message box is the densest control panel in the product. Five control families sit in it:</p>
+  <div class="tablewrap"><table>
+    <tr><th>Control</th><th>Family</th><th>What it governs</th></tr>
+    <tr><td><span class="ui">+</span> button</td><td>Inputs &amp; capability</td><td>File attachment, connectors, skills, <span class="ui">Research</span></td></tr>
+    <tr><td><span class="ui">/</span> menu</td><td>Inputs &amp; capability</td><td>Keyboard route to the same skills and connectors; <code>/deep-research</code></td></tr>
+    <tr><td><span class="ui">Output</span></td><td>Form of the answer</td><td>Docs, Slides, Design, Data, Sheets, Whiteboards, Motion — all GA as of 17 Dec</td></tr>
+    <tr><td>Model picker</td><td>Engine</td><td>Which Claude answers. Sonnet 4.6 left the selector 8 Dec; Enterprise admins can now enable <span class="ui">Auto</span>, which picks model <em>and</em> effort per chat</td></tr>
+    <tr><td><span class="ui">Auto</span> / <span class="ui">Manual</span></td><td>Autonomy</td><td>Whether Claude acts without asking permission per step</td></tr>
+  </table></div>
+  <div class="flag"><strong>Name collision, new this month.</strong> <span class="ui">Auto</span> now means two unrelated things in the same box: the permission mode (act without asking) and the model router (choose the engine for me). One is a safety decision, the other a cost decision. Watch for this in any instruction you write for someone else.</div>
+  <h3>The permission toggle is still the important one</h3>
+  <p>The <span class="ui">Auto</span> / <span class="ui">Manual</span> permission setting is the dial between "answer me" and "go do things on my behalf," and it remains the least explained control in the product. December widened what sits behind it: computer use (GA on Pro/Max/Ultra, beta on Team and Enterprise), saved logins for browser tasks, verification-code lookup on Team, and a secure form for entering PINs and API keys mid-task rather than typing them into chat (all 18 Dec).</p>
+  <h3>Voice is now a composer, not a toy</h3>
+  <p>Since 11 December, voice mode can create and update documents, presentations and spreadsheets and keep talking while it works. Dictation types at the cursor on macOS, Windows and Linux (X11), and Claude can translate a conversation out loud. Voice stopped being a transcription feature and became a second input path to the same output types.</p>
+</section>
+
+<section id="canvas">
+  <span class="sec-num">04</span>
+  <h2>Conversation canvas</h2>
+  <p class="sec-kind">Category: work surface · Purpose: the thread plus whatever it produced</p>
+  <p>The centre column holds the exchange. Four behaviours make it more than a transcript:</p>
+  <ul>
+    <li><strong>Side-by-side artifacts.</strong> An artifact opens in its own window beside the conversation. The chat becomes a control channel for a document sitting next to it.</li>
+    <li><strong>Ask Claude from inside an artifact</strong> (beta since 30 Nov, some Pro/Max/Ultra accounts). You can request changes without returning to the thread — which quietly inverts the relationship: the artifact is becoming the primary surface and the chat the accessory.</li>
+    <li><strong>Branching by edit.</strong> Editing an earlier message creates a separate version of the chat with its own artifacts. Implicit version control, no visible branch tree.</li>
+    <li><strong>Install as app</strong> (beta since 24 Nov, Mac and Windows). An artifact can leave the browser entirely and run as a desktop app.</li>
+  </ul>
+  <div class="note">Three containers sit beside the thread — artifacts, files, and (in projects) knowledge. They look similar and behave differently. An artifact is a living document you co-edit; a file is an output; knowledge is input context. Conflating them is still the most common source of "where did my thing go."</div>
+</section>
+
+<section id="projects">
+  <span class="sec-num">05</span>
+  <h2>Projects</h2>
+  <p class="sec-kind">Category: durable workspace · Purpose: persistent context across many chats</p>
+  <p>"Self-contained workspaces with their own chat histories and knowledge bases." Contents:</p>
+  <ul>
+    <li><strong>Project knowledge</strong> — uploaded documents, text, code used as context in that project's chats.</li>
+    <li><strong>Project instructions</strong> — per-project guidance layered on top of your personal instructions.</li>
+    <li><strong>Chat history</strong> scoped to the project, and since 14 December you can move your own existing chats into a private project (beta, Pro/Max/Ultra).</li>
+  </ul>
+  <div class="tablewrap"><table>
+    <tr><th>Plan</th><th>What you get</th></tr>
+    <tr><td>Free</td><td>Maximum five projects</td></tr>
+    <tr><td>Pro / Max / Ultra</td><td>RAG expands knowledge capacity up to 10× near context limits; move chats into projects (beta)</td></tr>
+    <tr><td>Team / Enterprise</td><td>Sharing with <span class="ui">Can view</span> / <span class="ui">Can edit</span>; tabs for <span class="ui">Your projects</span>, <span class="ui">Organization</span>, <span class="ui">Shared with you</span>; beta Projects since 30 Nov</td></tr>
+  </table></div>
+  <h3>The fork is closing</h3>
+  <p>v1 of this page flagged a contradiction: the rebuilt Projects — repositories and memory in each thread's starting context, several threads running in parallel — was unavailable on exactly the plans most likely to need shared workspaces. <strong>That resolved on 30 November</strong>, when beta Projects reached Team and Enterprise. Classic and beta still coexist, but the capability gap no longer tracks plan size.</p>
+  <div class="note">Enterprise admins also got project tags (GA, 18 Dec), which attach cost codes to projects, chats and Code sessions and report spend by tag. Projects is becoming the unit of accounting as well as the unit of work — worth knowing before you structure a team's workspaces by topic rather than by budget.</div>
+</section>
+
+<section id="library">
+  <span class="sec-num">06</span>
+  <h2>Your library / Artifacts</h2>
+  <p class="sec-kind">Category: output library · Purpose: things you made, decoupled from where you made them</p>
+  <p>On Free, Pro, Max and Ultra (web and Claude Desktop), the sidebar row is <span class="ui">Your library</span> and it holds chats <em>and</em> artifacts together. On Team, Enterprise and every mobile app it is still <span class="ui">Artifacts</span>. Nothing moved or was deleted in the rename.</p>
+  <h3>Output types — no betas left</h3>
+  <div class="pillrow">
+    <span class="pill ga">Docs</span><span class="pill ga">Slides</span><span class="pill ga">Design</span><span class="pill ga">Data</span><span class="pill ga">Sheets</span><span class="pill ga">Whiteboards</span><span class="pill ga">Motion</span>
+  </div>
+  <ul>
+    <li><strong>Docs</strong> — living documents edited in real time. Exports to Word, PDF, Markdown, Google Docs. Since 2 Dec, people you share with can export too; since 14 Dec, most shared Docs links open without an account.</li>
+    <li><strong>Slides</strong> — presentations exporting to PowerPoint or PDF.</li>
+    <li><strong>Design</strong> — full-canvas visuals, mockups, prototypes, landing pages. <strong>The standalone site at <code>claude.ai/design</code> closed on 14 December.</strong> Start a design in any chat, in Claude Code, or from the Artifacts page.</li>
+    <li><strong>Data</strong> — dashboards and data stories; certified queries and live sharing went GA 17 Dec.</li>
+    <li><strong>Sheets</strong> — GA 17 Dec, all plans including Free. Pivot tables, filter views, more functions, larger sheets.</li>
+    <li><strong>Whiteboards</strong> — GA 17 Dec, on by default for Team. Up to 3,000 items and about 3.5 MB per board; Free cannot share a board by link or invite.</li>
+    <li><strong>Motion</strong> — GA 17 Dec, Team and Enterprise, exports MP4.</li>
+  </ul>
+  <div class="flag"><strong>Enterprise owners: a date you cannot ignore.</strong> Sheets, Whiteboards and Motion turn <em>on by default</em> on 6 January 2027 for eligible organisations that have not chosen a setting. From 18 December an owner can select <span class="ui">Keep disabled</span> under <span class="ui">Organization settings → Artifacts</span>. Organisations with CMEK, org-wide zero data retention, K-12 terms or hybrid deployment are excluded. Decide before the holidays, not after.</div>
+  <h3>The legacy split</h3>
+  <p>Artifacts made in a chat before <strong>16 September 2026</strong> are "legacy." They can still be published, shared and copied, but new ones of that kind cannot be created. Unpublishing a legacy artifact permanently deletes its stored data.</p>
+  <div class="note">Artifacts start private. Since 10 December, anyone sent an invite can accept it with an existing Claude account on any email address. Mobile can view and edit, but sharing settings still require web or desktop.</div>
+</section>
+
+<section id="plugins">
+  <span class="sec-num">07</span>
+  <h2>Plugins</h2>
+  <p class="sec-kind">Category: capability management · Purpose: what Claude can reach and how it behaves</p>
+  <p>The consolidation is finished. One <span class="ui">Plugins</span> page replaced the separate Skills, Connectors and Plugins tabs, and the section formerly called <span class="ui">Customize</span> now carries that name everywhere.</p>
+  <ul>
+    <li><strong>Your plugins</strong> appears first — includes organisation plugins and ones shared with you.</li>
+    <li>Below it, a browse area. Public entries are labelled <span class="ui">Verified</span> or <span class="ui">Community</span>.</li>
+    <li>Quick filters narrow to skills or connectors; each card states its type. Both open on the same detail layout.</li>
+    <li>Since 15 December you can sign up and sign in to supported plugins with your Claude account (beta), and since 1 December auto-connect lets a connector authorise on first use once an admin enables it — no sign-in screen.</li>
+    <li>On 18 December two capabilities went GA: skills that MCP servers deliver alongside their tools (on by default for Pro, Max and Ultra), and transferring files through connectors — asking Claude to send files to a connected app and save files back from one.</li>
+  </ul>
+  <div class="tablewrap"><table>
+    <tr><th>Plans</th><th>Plugins page landed</th></tr>
+    <tr><td>Free, Pro, Max, Ultra</td><td>20 November 2026</td></tr>
+    <tr><td>Team</td><td>30 November 2026</td></tr>
+    <tr><td>Enterprise</td><td>7 December 2026</td></tr>
+  </table></div>
+  <h3>The sharp edge</h3>
+  <div class="flag"><strong>Removing a plugin that includes a connector does not disconnect the connector.</strong> You must disconnect it separately. This is an access-revocation gap dressed as a UI nuance: an admin or user who believes they removed an integration may still have a live data connection. Still true in December; auto-connect makes it worse, because the connection may never have shown the user a sign-in screen in the first place.</div>
+  <p>For organisations, admin controls merge <span class="ui">Plugins &amp; skills</span> and <span class="ui">Connectors</span> into one <span class="ui">Plugins</span> group with separate pages for plugins, connectors, policy, marketplaces and requests. A Plugins API went GA on 14 December for Enterprise admins.</p>
+</section>
+
+<section id="settings">
+  <span class="sec-num">08</span>
+  <h2>Settings</h2>
+  <p class="sec-kind">Category: account-level persistence · Purpose: everything that applies to every conversation</p>
+  <div class="tablewrap"><table>
+    <tr><th>Section</th><th>Holds</th><th>Note</th></tr>
+    <tr><td><span class="ui">Your Claude</span></td><td>Instructions for Claude; memory controls</td><td>Called <span class="ui">Account</span> in the older layout. Replaced Cowork's <span class="ui">Global instructions</span>.</td></tr>
+    <tr><td><span class="ui">Memory</span> → Topics</td><td>Everything Claude remembers, individually editable and deletable</td><td>Sensitive categories (health, beliefs) excluded unless separately enabled</td></tr>
+    <tr><td><span class="ui">Account</span></td><td>Active sessions (<span class="ui">Where you're logged in</span>), account deletion</td><td>Deletion is permanent and takes conversations and projects with it</td></tr>
+    <tr><td><span class="ui">Billing</span></td><td>Plan; monthly API credits via linked Console org (Max)</td><td>Team uses <span class="ui">Organization settings → Billing</span></td></tr>
+    <tr><td>Data privacy controls</td><td>Model-improvement and retention settings</td><td>At <code>claude.ai/settings/data-privacy-controls</code></td></tr>
+    <tr><td><span class="ui">Usage</span></td><td>Consumption against plan limits</td><td>Parallel project threads burn it faster</td></tr>
+    <tr><td>Profile</td><td>Claude profiles and usernames</td><td>Came to Max on 15 Dec (beta); Ultra had it already</td></tr>
+  </table></div>
+  <h3>Organization settings was rebuilt</h3>
+  <ul>
+    <li><strong>New menu</strong> (10 Dec, Team and Enterprise) — collapsible sections, search, and a notifications bell at the top of the page.</li>
+    <li><strong>Home</strong> (14 Dec) — a landing page putting next steps for the organisation in one place.</li>
+    <li><strong>Security Center</strong> (GA 9 Dec) — Enterprise owners and chosen members review chat, Cowork and Claude Code security settings as a pass/fail list of controls. Extended to Claude for Microsoft 365 on 16 Dec.</li>
+    <li><strong>Artifacts</strong> — where the <span class="ui">Keep disabled</span> choice for Sheets, Whiteboards and Motion lives, ahead of the 6 January default-on.</li>
+  </ul>
+  <div class="flag"><strong>Correction to v1.</strong> I wrote that there is no web-search control outside managed deployments. That framing is now dated: on <strong>15 January 2027</strong>, web search turns on by default for Enterprise organisations that have not saved a setting. There is a control; it is an admin control, and it has a deadline.</div>
+</section>
+
+<section id="adjacent">
+  <span class="sec-num">09</span>
+  <h2>Adjacent surfaces</h2>
+  <p class="sec-kind">Category: expansion zone · Purpose: where the product is growing next</p>
+  <div class="tablewrap"><table>
+    <tr><th>Surface</th><th>Status in December</th></tr>
+    <tr><td>Claude Duet</td><td>Out of research preview 10 Dec — Pro, Max, Ultra, Team</td></tr>
+    <tr><td>Claude Design</td><td>Absorbed into chat; standalone site closed 14 Dec</td></tr>
+    <tr><td>Claude Science</td><td>Access moving into Claude; standalone app closing</td></tr>
+    <tr><td>Personal Finance</td><td>Beta since 5 Nov — Pro, Max, Ultra, US only; privacy mode added 18 Dec</td></tr>
+    <tr><td>Claude Meetings</td><td>Beta since 12 Nov — Team and Enterprise, joins Google Meet</td></tr>
+    <tr><td><span class="ui">Explore</span></td><td>New page in beta 9 Dec, web and desktop</td></tr>
+    <tr><td>Apple Watch</td><td>Voice conversations, GA 1 Dec, all plans</td></tr>
+    <tr><td>Home Screen widgets</td><td>Beta 14 Dec — iPhone, iPad, Android; Pro, Max, Ultra</td></tr>
+    <tr><td>Claude Tag (Slack)</td><td>GA 8 Dec — Team and Enterprise</td></tr>
+  </table></div>
+  <p>Two opposite motions are running at once. Standalone <em>products</em> are being absorbed into the conversation (Design, Science, Cowork before them). Standalone <em>places to reach Claude</em> are multiplying — watch, widget, Slack, Outlook, Meet. The chat app is consolidating as a workspace while dissolving as a destination.</p>
+  <div class="note">Design and Slides are also now GA in Claude Desktop running on third-party providers (15 Dec), which matters for regulated organisations on Bedrock or Google Cloud that could not use them before.</div>
+</section>
+
+<section id="rigor">
+  <span class="sec-num">10</span>
+  <h2>Where this is shaky</h2>
+  <p class="sec-kind">Category: epistemic status · Purpose: tell you what not to trust</p>
+  <ul>
+    <li><strong>One row, two names, right now.</strong> <span class="ui">Your library</span> on consumer web and Desktop; <span class="ui">Artifacts</span> on Team, Enterprise and mobile. Neither is "the" label.</li>
+    <li><strong>Two Settings layouts are still live</strong> (<span class="ui">Your Claude</span> vs <span class="ui">Account</span>). Labels here may not match your screen.</li>
+    <li><strong>The release notes URL moved.</strong> The help-centre article now redirects to <code>claude.com/changelog</code>. Any bookmark or citation to the old article is a redirect, not a source.</li>
+    <li><strong>The changelog is tag-first, not label-first.</strong> It records features and plan tags, rarely exact UI strings. Most labels here were traced through individual help articles; a few are inferred from image alt text and are marked where they matter.</li>
+    <li><strong>Pace is the real risk.</strong> 128 changelog entries between 16 November and 18 December, then near-silence over the weekend of the 19th–20th. Six claims in v1 of this page were wrong within five weeks. Assume a shelf life of about a month.</li>
+    <li><strong>Triangulation is still weak.</strong> A second attempt against Google Gemini (<code>gemini-2.5-flash</code>, 19 Dec 2026) returned a stated cutoff of March 2026. It independently corroborated only the stable bones — Projects, an artifacts hub, appearance, billing and privacy settings — and knew nothing of anything after March. <strong>20 Dec update:</strong> a live-web agent pass has since corroborated the adjacent-surfaces layer (Claude Tag, Meetings, Apple Watch, Personal Finance) against independent coverage, and the one cross-surface correction — computer use is GA on Pro/Max/Ultra, not Team/Enterprise-only — is applied above. The December UI-string layer still rests mostly on Anthropic's own documentation.</li>
+  </ul>
+  <div class="flag"><strong>Biggest structural risk, unchanged and growing.</strong> Capability reaches Claude through the composer <span class="ui">+</span>, the <span class="ui">/</span> menu, the Plugins page, auto-connect, and org policy — five routes with overlapping scope and different revocation semantics. December added saved browser logins and a secure PIN/API-key form to what sits behind them. This is a security surface, not an information architecture quibble.</div>
+</section>
+
+<section id="three">
+  <span class="sec-num">11</span>
+  <h2>New / confirmed / contradicted</h2>
+  <p class="sec-kind">Category: review summary · Against v1 of this page, 14 November</p>
+  <h3>New</h3>
+  <ul>
+    <li>The sidebar's <span class="ui">Artifacts</span> row became <span class="ui">Your library</span> and absorbed chats — consumer plans only.</li>
+    <li>Every artifact output type is GA; the beta tier emptied on 17 December.</li>
+    <li>MCP-delivered skills and file transfer through connectors went GA on 18 December.</li>
+    <li>Standalone Design and Science surfaces are being closed into chat.</li>
+    <li><span class="ui">Explore</span>, <span class="ui">Home</span> in Organization settings, and a Security Center are new pages.</li>
+    <li><span class="ui">Auto</span> now names both the permission mode and the Enterprise model router.</li>
+    <li>Artifacts can be installed as desktop apps and edited from inside themselves.</li>
+    <li>Voice became an input path to full output types, not just transcription.</li>
+  </ul>
+  <h3>Confirmed</h3>
+  <ul>
+    <li>The lifespan model holds; nothing in 128 entries contradicted it.</li>
+    <li>Removing a plugin still leaves its connector connected.</li>
+    <li>Free still caps at five projects; artifacts still start private.</li>
+    <li>Still no chat archive or folders — only search, and now the move-to-project beta.</li>
+    <li>Two Settings layouts still live simultaneously in official documentation.</li>
+  </ul>
+  <h3>Contradicted</h3>
+  <ul>
+    <li><strong>"Beta Projects isn't on Team or Enterprise."</strong> It is, since 30 November. v1's central contradiction closed.</li>
+    <li><strong>"The Plugins rename is mid-flight."</strong> Complete on every plan as of 7 December.</li>
+    <li><strong>"Sheets, Whiteboards and Motion are beta."</strong> All GA on 17 December.</li>
+    <li><strong>"There is no web-search control."</strong> There is an admin one, with a 15 January 2027 default-on date.</li>
+    <li><strong>"Artifacts is the sidebar label."</strong> On consumer plans it is not, as of 14 December.</li>
+    <li><strong>"Claude Duet is a research preview."</strong> It left preview on 10 December.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>
+    v2 revised 20 December 2026 (verified through 19 Dec) · first compiled 14 November 2026.<br>
+    Author: David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana<br>
+    Sources: claude.com/changelog (entries 16 Nov – 19 Dec 2026, including Your library, Claude Design built into Claude, Sheets GA, Whiteboards GA, Motion GA, MCP skills GA, file transfer with connectors GA, Plugins page rollout, Projects beta on Team and Enterprise, Explore beta, Security Center GA); support.claude.com articles on artifacts (17153992), projects (9517075), plugins (17740565), Cowork–chat merge (16761823), Whiteboards (18324319), artifacts admin guide (16994751); claude.com/docs.
+  </p>
+</footer>
+
+</div>

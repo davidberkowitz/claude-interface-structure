@@ -1,0 +1,212 @@
+<title>Claude Mobile Anatomy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column; mono is the voice of literal UI labels. Lens = the phone's own senses on top of the cloud. */
+:root{
+  --paper:#F2F3F4; --surface:#FFFFFF; --ink:#191C1F; --muted:#5C646B; --line:#D6DADD;
+  --accent:#7A3AA6; --accent-soft:#ECE0F4; --cool:#A94F08; --cool-soft:#F6E3D4;
+  --warn:#9C2A20; --warn-soft:#F3DBD7; --neutral:#44504B; --neutral-soft:#E7E9E6;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+    --accent:#C78EE6; --accent-soft:#231031; --cool:#F0924E; --cool-soft:#2A1A0C;
+    --warn:#E0897E; --warn-soft:#2A1512; --neutral:#9FB0A9; --neutral-soft:#242A27; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+  --accent:#C78EE6; --accent-soft:#231031; --cool:#F0924E; --cool-soft:#2A1A0C;
+  --warn:#E0897E; --warn-soft:#2A1512; --neutral:#9FB0A9; --neutral-soft:#242A27; color-scheme:dark;
+}
+*{box-sizing:border-box}
+.ic{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.62;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:760px;margin:0 auto}
+header.top{padding-block:44px 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);margin:0 0 14px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:0 0 14px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.dek{font-size:17px;color:var(--muted);margin:0 0 20px;max-width:58ch}
+.byline{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+figure{margin:28px 0 0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:3px}
+figcaption{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.6}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:3px;padding:18px 20px;margin:28px 0 0}
+.verdict .vlabel{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.verdict p{margin:0;font-size:16.5px}
+nav.toc{margin:28px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:3px}
+nav.toc h2{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+nav.toc ol{margin:0;padding-left:20px;font-size:14.5px}
+nav.toc li{margin-bottom:4px}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+nav.toc a:hover{border-color:var(--neutral);color:var(--neutral)}
+section{padding-block:38px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(21px,4.4vw,27px);line-height:1.2;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sec-num{font-family:var(--font-mono);font-size:11.5px;color:var(--neutral);letter-spacing:.14em;display:block;margin-bottom:9px}
+.sec-kind{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:0 0 18px}
+h3{font-size:16.5px;margin:26px 0 6px;font-weight:600}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:7px}
+code,.ui{font-family:var(--font-mono);font-size:.875em;background:var(--neutral-soft);color:var(--neutral);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:430px;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:none}
+.swipe{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin:0 0 16px}
+.note{border-left:2px solid var(--cool);padding:2px 0 2px 15px;margin:0 0 16px;color:var(--muted);font-size:15px}
+.flag{border-left:2px solid var(--accent);padding:2px 0 2px 15px;margin:0 0 16px;font-size:15px}
+.flag strong{color:var(--accent)}
+.danger{border-left:2px solid var(--warn);background:var(--warn-soft);padding:12px 15px;margin:0 0 16px;font-size:15px;border-radius:0 3px 3px 0}
+.danger strong{color:var(--warn)}
+footer{padding-block:34px}
+footer p{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8}
+a{color:var(--neutral)}
+pre.prompt{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:13px 15px;overflow-x:auto;white-space:pre-wrap;margin:0 0 10px;color:var(--ink)}
+.plabel{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg> Interface teardown · the pocket Claude</p>
+  <h1>Claude Mobile Anatomy</h1>
+  <p class="dek">The mobile app is the cloud Claude with a body: it cannot touch your computer, but it can see through your camera, read your Apple Health, and live on your home screen. This maps what the phone adds that no other surface has. Current 20 December 2026.</p>
+  <p class="byline">By David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana</p>
+
+  <figure>
+    <img src="mobile-hero.png" alt="Isometric illustration of a smartphone with an app on screen; floating icons for heart-rate, camera, microphone and a widget connect to it, and a dashed line rises to a small cloud.">
+    <figcaption>NBP-1 · Cloud brain, phone body. The dashed line up to the cloud is the same sandbox as web; the sensors around the phone are what web will never have.</figcaption>
+  </figure>
+
+  <div class="verdict">
+    <p class="vlabel">The one-line version</p>
+    <p>Mobile shares web's cloud sandbox — no local files, no code, no computer — but adds the phone's own senses and surfaces: <strong>camera, location, Apple Health, widgets, Shortcuts and Apple Watch</strong>. It is not a smaller desktop; it is a sensor-equipped web.</p>
+  </div>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#lens">The lens: cloud brain, phone body</a></li>
+      <li><a href="#health">Apple Health &amp; Health Connect</a></li>
+      <li><a href="#senses">The phone's senses</a></li>
+      <li><a href="#surfaces">Home-screen surfaces</a></li>
+      <li><a href="#finance">Personal Finance</a></li>
+      <li><a href="#cant">What mobile can't do</a></li>
+      <li><a href="#rigor">Where this is shaky</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="lens">
+  <span class="sec-num">01</span>
+  <h2>The lens: cloud brain, phone body</h2>
+  <p class="sec-kind">Category: mental model · Purpose: orders everything else</p>
+  <p>Desktop's lens was reach into your machine. Mobile's is different and simpler: <strong>everything the web app is, plus the phone's hardware, minus the computer.</strong> Three facts, in order:</p>
+  <ul>
+    <li><strong>Same cloud brain as web.</strong> Chat, Projects, artifacts, output types, connectors — identical. A conversation started on your laptop continues on your phone.</li>
+    <li><strong>A body web doesn't have.</strong> The phone owns a camera, a GPS, a microphone, a health store and a home screen. The app can reach these through the OS, and that is the entire source of mobile's unique powers.</li>
+    <li><strong>Still a sandbox.</strong> It cannot read your computer's files, run your code, or install local tools — it is cloud-sandboxed, same tier as web, just on a different device.</li>
+  </ul>
+  <div class="note">So mobile is not a step down from desktop or a step up from web — it is a sideways move from web onto hardware with senses. The right question is never "can mobile do what desktop does" (no) but "does this task want a camera, a sensor, or my pocket" (then yes, only mobile).</div>
+</section>
+
+<section id="health">
+  <span class="sec-num">02</span>
+  <h2>Apple Health &amp; Health Connect</h2>
+  <p class="sec-kind">Category: the phone-native connection you asked about · Purpose: read your body data</p>
+  <p>This is the clearest example of a mobile-only power, because the data physically lives on the phone. Claude can <strong>read</strong> your Apple Health store — steps, workouts, sleep, heart rate, cycle, and the rest — to summarise trends, spot changes, and answer questions about them. On Android, the same through <strong>Health Connect</strong>.</p>
+  <h3>How the connection actually works</h3>
+  <ul>
+    <li><strong>Read-only.</strong> Claude reads health data; it never writes back. It cannot log a workout or change a record.</li>
+    <li><strong>Per-category consent.</strong> When Claude first needs health data, the standard iOS Health permission sheet appears and you choose exactly which categories to share — steps but not heart rate, say. Nothing is shared by default.</li>
+    <li><strong>You stay in control.</strong> Change or revoke it any time under iOS <span class="ui">Settings → Health → Data Access &amp; Devices → Claude</span>; Android uses the Health Connect permission screen.</li>
+    <li><strong>Gated.</strong> Beta, <strong>Pro / Max / Ultra</strong>, <strong>US only</strong> at present.</li>
+  </ul>
+  <div class="danger"><strong>Know what you're sharing.</strong> Health data is among the most sensitive you hold, and this grant hands a readable copy to the cloud assistant for the duration of the task. Share the narrowest set of categories the question needs — the per-category sheet exists precisely so you don't hand over everything to ask about your step count.</div>
+  <div class="note">Built-in Apple Health is not the same as a third-party health connector (HealthEx, or marketplace connectors that pull Garmin / Oura / Whoop). Those are cloud connectors you set up on web or desktop first; built-in Apple Health is a phone-native grant you approve on the device. Same subject, different plumbing and a different place to switch it on.</div>
+</section>
+
+<section id="senses">
+  <span class="sec-num">03</span>
+  <h2>The phone's senses</h2>
+  <p class="sec-kind">Category: hardware inputs · Purpose: what the camera and mic add</p>
+  <ul>
+    <li><strong>Camera &amp; photo analysis.</strong> Point it at a thing — a label, a whiteboard, a plant, a form — and ask. The built-in widget and an <span class="ui">Analyze Photo with Claude</span> control make capture one tap from outside the app. A browser tab has no first-class camera.</li>
+    <li><strong>Voice &amp; dictation.</strong> Voice mode and dictation both run on iOS and Android, with language support in beta across plans. Hands-free capture while walking or driving is a phone use case, not a desktop one.</li>
+    <li><strong>Location &amp; the share sheet.</strong> The OS can hand Claude where you are (the location tool is off for Team and Enterprise plans), and other apps can push text or images into Claude through the system share sheet — the phone's native way of moving content between apps.</li>
+  </ul>
+  <div class="note">These are OS-mediated: each needs an iOS/Android permission, and the app only sees what the system passes through a picker. That is the phone sandbox doing the same job the cloud sandbox does on web — gating access, one grant at a time.</div>
+</section>
+
+<section id="surfaces">
+  <span class="sec-num">04</span>
+  <h2>Home-screen surfaces</h2>
+  <p class="sec-kind">Category: living outside the app · Purpose: Claude on the home and lock screen</p>
+  <p>Mobile puts Claude on surfaces the app doesn't own — the place where it most clearly stops being "a chat app you open."</p>
+  <ul>
+    <li><strong>The built-in widget.</strong> Quick buttons straight to a new chat, dictation mode, and camera capture. On Android, chat / camera / mic; on iOS, new chat / open-in-dictation / take-a-photo.</li>
+    <li><strong>Custom widgets, built in chat</strong> (beta). Ask Claude in a conversation to build a Home or Lock Screen widget; some can pull live data from a connected app, from Claude, or from an allowed website. Beta on recent iOS (iPhone and iPad) and Android, Pro/Max/Ultra, capped at about 30 asks per widget per device per day. Android adds scrollable lists, typing into the widget, and wallpaper matching.</li>
+    <li><strong>App Intents &amp; Shortcuts.</strong> An <span class="ui">Ask Claude</span> App Intent drops Claude into iOS Shortcuts and automations; widget and intent calls count toward your usage like any message.</li>
+    <li><strong>Apple Watch.</strong> Voice conversations from the wrist (GA 1 Dec) — the smallest, most ambient Claude surface there is.</li>
+  </ul>
+  <div class="flag"><strong>Widgets are beta and capped.</strong> A custom widget may not come out right on the first try, you cannot share widgets yet, and most health and finance connectors are not available to them. Treat them as a fast-moving convenience, not a dependable dashboard.</div>
+</section>
+
+<section id="finance">
+  <span class="sec-num">05</span>
+  <h2>Personal Finance</h2>
+  <p class="sec-kind">Category: cloud-side, but born on the phone · Purpose: money on a device you hold in public</p>
+  <p>Personal Finance links bank, card, loan and investment accounts and shows balances and spending on one page (beta, <strong>Pro / Max / Ultra</strong>, <strong>US only</strong>). The data path is cloud, so it is not strictly mobile-exclusive — but it is most at home on the phone, and its newest control gives that away: a <strong>privacy mode</strong> (18 Dec) that hides your balances from people nearby.</p>
+  <p>A shoulder-surfing defence only makes sense on a device you hold in public. It is a small tell about where Anthropic expects this feature to be used — on the train, not at your desk.</p>
+</section>
+
+<section id="cant">
+  <span class="sec-num">06</span>
+  <h2>What mobile can't do</h2>
+  <p class="sec-kind">Category: the honest limits · Purpose: where the phone stops</p>
+  <p>Two directions of limit — against desktop, and against web.</p>
+  <div class="tablewrap"><table>
+    <tr><th>Mobile cannot…</th><th>Because</th></tr>
+    <tr><td>Read, write or delete your computer's files</td><td>Phone sandbox — no path to a PC</td></tr>
+    <tr><td>Run code on your machine (no Code tab)</td><td>Desktop-only surface</td></tr>
+    <tr><td>Use local MCP servers or <code>.mcpb</code> extensions</td><td>Desktop-only</td></tr>
+    <tr><td>Drive other apps (computer use)</td><td>Desktop-only</td></tr>
+    <tr><td>Set up most new third-party connectors</td><td>Start on web or desktop; they then appear on mobile</td></tr>
+    <tr><td>Change an artifact's sharing settings</td><td>View/edit only; sharing needs web or desktop</td></tr>
+  </table></div>
+  <p class="swipe">↔ swipe sideways on a narrow screen</p>
+  <p>The first four are the desktop superset mobile doesn't share. The last two are places mobile is thinner than <em>web</em>, not just thinner than desktop — the main ways the phone app is a step down from the browser it otherwise matches.</p>
+</section>
+
+<section id="rigor">
+  <span class="sec-num">07</span>
+  <h2>Where this is shaky</h2>
+  <p class="sec-kind">Category: epistemic status · Purpose: what not to trust</p>
+  <ul>
+    <li><strong>Region and plan gates are heavy here.</strong> Apple Health and Personal Finance are US-only, Pro/Max/Ultra, beta. Outside the US or below Pro, several sections of this page simply don't apply to your app.</li>
+    <li><strong>OS-version gates.</strong> Custom widgets need recent iOS and Android; the built-in widget's minimum OS is reported inconsistently across Anthropic's own help pages. Verify on your device.</li>
+    <li><strong>Apple Health launch date is muddy.</strong> Anthropic's healthcare post called it "rolling out this week"; the apps release notes date the health feature earlier in 2026. The capability is current; the first-ship date I could not pin down.</li>
+    <li><strong>iOS detail outweighs Android detail.</strong> Anthropic's docs describe the iOS intents, controls and Health permission paths more fully than the Android equivalents. Android has Health Connect and its own widget, but some exact labels here lean iOS.</li>
+    <li><strong>Now triangulated.</strong> On 20 December 2026 an independent web agent cross-checked these claims against Anthropic's docs and independent coverage (MacRumors, 9to5Mac). Health (read, beta, Pro/Max/Ultra, US), the Apple Watch app (GA 1 Dec; no Wear OS equivalent) and Personal Finance all confirmed; added that the location tool is off for Team/Enterprise. Still current-to-publication; shelf life about a month.</li>
+  </ul>
+  <h3>Image prompts</h3>
+  <p class="plabel">Nano Banana Pro (NBP — hero · 16:9)</p>
+  <pre class="prompt">A single upright smartphone with a few small abstract sensor glyphs floating around it — a simple heart-pulse mark, a camera aperture, a microphone, and two small rounded widget tiles — each joined to the phone by a thin line, while another thin line runs upward from the phone to a soft cloud above it. Color palette emphasizes violet-purple (#7A3AA6) for the phone and its sensor glyphs, with a warm amber-orange (#A94F08) cloud above, on a bone-white ground. Rendered in a clean flat-vector editorial infographic style with subtle paper-grain texture, lit by soft diffused light from the upper left casting long gentle shadows. The composition is a three-quarter isometric view, centered, with generous negative space on a warm bone-white ground. The mood is calm, analytical and precise. No real brand logos. Absolutely no text, no letters, no numerals, no signage, and no lettering of any kind anywhere in the image.</pre>
+  <p class="plabel">Midjourney</p>
+  <pre class="prompt">isometric violet smartphone standing upright, small abstract sensor glyphs floating around it on thin lines — heart-pulse, camera aperture, microphone, two rounded widget tiles — a thin line rising to a soft orange cloud above, not connected to any computer, flat-vector editorial infographic, subtle paper grain, soft diffused upper-left light, long gentle shadows, violet-purple (#7A3AA6) phone and glyphs with a warm amber-orange (#A94F08) cloud, bone-white ground, text-free, calm personal mood, no logos --ar 16:9 --v 7</pre>
+</section>
+
+<footer>
+  <p>
+    Compiled 20 December 2026 · completes the set with Claude Web Interface Anatomy, Claude Desktop Anatomy and Web/Desktop/Mobile.<br>
+    Author: David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana<br>
+    Sources: support.claude.com — use Claude with iOS apps (11869619), Android apps (11869629), iOS app intents/shortcuts/widgets (10263469), make custom widgets iOS (18999074) / Android (18999073), Android widget (10534883), connectors (11176164), artifacts (17153992), Personal Finance (18185620); anthropic.com/news/healthcare-life-sciences; claude.com/changelog (home-screen widgets, Apple Watch voice, Personal Finance privacy mode, voice/dictation languages); academy.claude.com HealthEx connector tutorial.
+  </p>
+</footer>
+
+</div>

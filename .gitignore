@@ -1,0 +1,15 @@
+# API request/response intermediates (Gemini payloads, raw image JSON — build output)
+*.json
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Superseded iterations / scratch
+backup/
+new/
+
+# Secrets — never commit
+k.txt
+*.key
+.env

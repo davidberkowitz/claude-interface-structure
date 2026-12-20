@@ -1,0 +1,199 @@
+<title>Claude in Chrome Anatomy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column; mono is the voice of literal UI labels. Lens = acting as you in your real browser. */
+:root{
+  --paper:#F2F3F4; --surface:#FFFFFF; --ink:#191C1F; --muted:#5C646B; --line:#D6DADD;
+  --accent:#27703D; --accent-soft:#DCECE0; --cool:#A94F08;
+  --warn:#9C2A20; --warn-soft:#F3DBD7; --neutral:#44504B; --neutral-soft:#E7E9E6;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+    --accent:#73C98D; --accent-soft:#13251A; --cool:#F0924E;
+    --warn:#E0897E; --warn-soft:#2A1512; --neutral:#9FB0A9; --neutral-soft:#242A27; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+  --accent:#73C98D; --accent-soft:#13251A; --cool:#F0924E;
+  --warn:#E0897E; --warn-soft:#2A1512; --neutral:#9FB0A9; --neutral-soft:#242A27; color-scheme:dark;
+}
+*{box-sizing:border-box}
+.ic{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.62;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:760px;margin:0 auto}
+header.top{padding-block:44px 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);margin:0 0 14px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:0 0 14px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.dek{font-size:17px;color:var(--muted);margin:0 0 20px;max-width:58ch}
+.byline{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+figure{margin:28px 0 0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:3px}
+figcaption{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.6}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:3px;padding:18px 20px;margin:28px 0 0}
+.verdict .vlabel{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.verdict p{margin:0;font-size:16.5px}
+nav.toc{margin:28px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:3px}
+nav.toc h2{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+nav.toc ol{margin:0;padding-left:20px;font-size:14.5px}
+nav.toc li{margin-bottom:4px}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+nav.toc a:hover{border-color:var(--neutral);color:var(--neutral)}
+section{padding-block:38px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(21px,4.4vw,27px);line-height:1.2;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sec-num{font-family:var(--font-mono);font-size:11.5px;color:var(--neutral);letter-spacing:.14em;display:block;margin-bottom:9px}
+.sec-kind{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:0 0 18px}
+h3{font-size:16.5px;margin:26px 0 6px;font-weight:600}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:7px}
+code,.ui{font-family:var(--font-mono);font-size:.875em;background:var(--neutral-soft);color:var(--neutral);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:none}
+.swipe{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin:0 0 16px}
+.note{border-left:2px solid var(--cool);padding:2px 0 2px 15px;margin:0 0 16px;color:var(--muted);font-size:15px}
+.flag{border-left:2px solid var(--accent);padding:2px 0 2px 15px;margin:0 0 16px;font-size:15px}
+.flag strong{color:var(--accent)}
+.danger{border-left:2px solid var(--warn);background:var(--warn-soft);padding:12px 15px;margin:0 0 16px;font-size:15px;border-radius:0 3px 3px 0}
+.danger strong{color:var(--warn)}
+footer{padding-block:34px}
+footer p{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8}
+a{color:var(--neutral)}
+pre.prompt{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:13px 15px;overflow-x:auto;white-space:pre-wrap;margin:0 0 10px;color:var(--ink)}
+.plabel{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3l5.5 16.5 2.2-6.3 6.3-2.2z"/></svg> Interface teardown · the surface that acts as you</p>
+  <h1>Claude in Chrome Anatomy</h1>
+  <p class="dek">Claude in Chrome is an extension that drives your real browser — your tabs, your logins — clicking and typing on the sites you are already signed into. It is not the cloud and not your filesystem. It is a different kind of reach, with its own rails. Current 20 December 2026.</p>
+  <p class="byline">By David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana</p>
+
+  <figure>
+    <img src="chrome-hero.png" alt="Isometric browser window with a robotic cursor-hand pressing a button inside the page, and a key icon on a connector line beside it signifying it uses your existing logins.">
+    <figcaption>NBP-1 · The whole idea: an assistant pressing the buttons inside your own signed-in browser. The key is your logins; it borrows them.</figcaption>
+  </figure>
+
+  <div class="verdict">
+    <p class="vlabel">The one-line version</p>
+    <p>Desktop reaches your <strong>machine</strong>; Chrome reaches your <strong>logged-in web identity</strong>. It acts <em>as you</em> inside your real browser — a second kind of access the cloud surfaces don't have and the filesystem isn't.</p>
+  </div>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#lens">The lens: a second kind of reach</a></li>
+      <li><a href="#what">What it is</a></li>
+      <li><a href="#safety">The safety model</a></li>
+      <li><a href="#cousins">Chrome vs its two look-alikes</a></li>
+      <li><a href="#place">Where it sits in the picture</a></li>
+      <li><a href="#rigor">Where this is shaky</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="lens">
+  <span class="sec-num">01</span>
+  <h2>The lens: a second kind of reach</h2>
+  <p class="sec-kind">Category: mental model · Purpose: why this doesn't fit the earlier ladder</p>
+  <p>The other teardowns ranked surfaces on one axis — how far into your <em>computer</em> Claude reaches. Chrome breaks that axis, because it reaches something else entirely: <strong>your authenticated web sessions</strong>. It never touches your files or shell, so it is not "desktop-tier." But it holds your real cookies and logins, so it is not the cloud sandbox either.</p>
+  <p>Picture two separate dials, not one ladder:</p>
+  <ul>
+    <li><strong>Machine reach</strong> — files, shell, OS. Desktop turns this up; everything else leaves it at zero.</li>
+    <li><strong>Browser-identity reach</strong> — acting as the signed-in you, on the live web. <strong>Claude in Chrome is the one surface that turns this dial up.</strong></li>
+  </ul>
+  <p>That is why it is a genuine fifth surface and not a variant of the other four. It is an add-on you run <em>alongside</em> web or desktop, extending Claude sideways into your browser rather than up into your machine.</p>
+</section>
+
+<section id="what">
+  <span class="sec-num">02</span>
+  <h2>What it is</h2>
+  <p class="sec-kind">Category: the mechanics · Purpose: what you install and what it does</p>
+  <ul>
+    <li><strong>A browser extension,</strong> on Google Chrome only — not Microsoft Edge, not other Chromium browsers, not mobile. Generally available since 26 August 2026, on every <strong>paid</strong> plan (not Free); Team and Enterprise now default it <strong>on</strong> (HIPAA orgs stay off until an admin enables).</li>
+    <li><strong>It reads and acts on the open page</strong> — clicking, typing, filling forms — on sites where you are already signed in. Your logins are the point: it does the task as the authenticated you.</li>
+    <li><strong>The side panel runs a full session.</strong> Your skills and connectors work in the browser, conversations save to your history, and a task started in a tab can be picked up later on the desktop, web or mobile apps.</li>
+    <li><strong>Claude Code can connect to it</strong> for browser testing — driving a real Chrome from a coding session.</li>
+  </ul>
+  <div class="note">Because it borrows a logged-in browser, Chrome is the natural home for "do this on a site I'm signed into" — book, fill, reconcile, pull something out of a web app that has no connector. The cloud surfaces can browse the public web, but they do not arrive carrying your sessions.</div>
+</section>
+
+<section id="safety">
+  <span class="sec-num">03</span>
+  <h2>The safety model</h2>
+  <p class="sec-kind">Category: the rails · Purpose: acting as you is exactly why this matters</p>
+  <p>An agent with your logins can do real-world things in your name, so the controls are the feature, not the fine print:</p>
+  <ul>
+    <li><strong>Per-action safety check.</strong> A classifier validates each action before it runs, checking it is safe and matches what you asked.</li>
+    <li><strong>Ask, or Auto.</strong> You choose whether Claude asks before each action, or works through a task approving safe steps automatically (the same <span class="ui">Auto</span> idea as Claude Code) — and you can switch Auto off.</li>
+    <li><strong>Per-site approval.</strong> Outside Auto, Claude asks you to approve each site before it acts there.</li>
+    <li><strong>Hard limits.</strong> Some sites are always off: sensitive, high-risk categories such as adult and known pirated-content sites. Claude asks permission before financial sites.</li>
+    <li><strong>Admin control.</strong> Team and Enterprise admins set allowlists and blocklists for which sites Claude may reach — and the same list also governs the desktop built-in browser.</li>
+  </ul>
+  <div class="danger"><strong>The risk is prompt injection, and it is specific to this surface.</strong> A page Claude is reading can try to plant instructions. Acting as you, on sites holding your money and mail, is a real attack surface — which is why the per-action classifier and per-site approval exist. Keep Auto off on anything consequential until you trust the task, and keep financial and sensitive sites on a short leash.</div>
+</section>
+
+<section id="cousins">
+  <span class="sec-num">04</span>
+  <h2>Chrome vs its two look-alikes</h2>
+  <p class="sec-kind">Category: the disambiguation · Purpose: three "Claude drives a browser/screen" things, often confused</p>
+  <p>These three get blurred together constantly. They differ on exactly one thing: <strong>whose browser or screen, and whose logins.</strong></p>
+  <div class="tablewrap"><table>
+    <tr><th>Feature</th><th>Whose browser / logins</th><th>Scope</th></tr>
+    <tr><td><strong>Claude in Chrome</strong></td><td><em>Your</em> Google Chrome, <em>your</em> logins</td><td>The live web you're signed into</td></tr>
+    <tr><td><strong>Built-in browser</strong><br>(Desktop / Cowork)</td><td>A <em>separate</em> browser; no logins unless you import cookies</td><td>Isolated browsing, device-saved approvals</td></tr>
+    <tr><td><strong>Computer use</strong></td><td>Your whole screen, any app; no sandbox</td><td>Desktop; GA on Pro+, beta for Team/Ent</td></tr>
+  </table></div>
+  <p class="swipe">↔ swipe sideways on a narrow screen</p>
+  <p>Read it as a spectrum of blast radius. The built-in browser is the most contained — a fresh browser with nothing signed in. Claude in Chrome is riskier and more useful because it carries <em>your</em> identity. Computer use is the widest of all: no sandbox between Claude and everything on your screen — which is why it is GA on Pro/Max/Ultra but still beta for Team/Enterprise. The admin site list spans the first two; computer use has its own per-app approval.</p>
+</section>
+
+<section id="place">
+  <span class="sec-num">05</span>
+  <h2>Where it sits in the picture</h2>
+  <p class="sec-kind">Category: the fit · Purpose: how Chrome relates to the other four surfaces</p>
+  <p>Chrome is not a rung above web or below desktop — it is off to the side, on its own dial. In practice:</p>
+  <ul>
+    <li><strong>It pairs with whatever you already run.</strong> Add the extension to the Chrome you use next to web or desktop Claude; the side-panel session is continuous with your other apps.</li>
+    <li><strong>It overlaps desktop's reach only partially.</strong> Desktop can also drive a browser — the built-in one, or your screen via computer use — but neither arrives as the signed-in you in your own Chrome the way the extension does.</li>
+    <li><strong>It does nothing the filesystem needs.</strong> It cannot read your disk or run your shell. For "my files" and "my repo," it is the wrong tool; for "this web app I'm logged into," it is the right one.</li>
+  </ul>
+  <div class="note">The clean takeaway for the whole family: <strong>Desktop</strong> is reach into your machine, <strong>Chrome</strong> is reach into your logged-in web, and <strong>web / mobile</strong> are the cloud with no reach into either. Mobile adds the phone's sensors on top of the cloud. Five surfaces, two axes.</div>
+</section>
+
+<section id="rigor">
+  <span class="sec-num">06</span>
+  <h2>Where this is shaky</h2>
+  <p class="sec-kind">Category: epistemic status · Purpose: what not to trust</p>
+  <ul>
+    <li><strong>Platform: resolved to Chrome only.</strong> Independent checking (Dec 2026) confirms Anthropic excludes Microsoft Edge and all other Chromium browsers, and mobile — desktop Google Chrome alone. Earlier "Chrome/Edge" phrasing on some pages is superseded.</li>
+    <li><strong>Pilot-era docs linger.</strong> The original "Piloting Claude in Chrome" post describes a 2025 limited release (1,000 Max users) and predates general availability. Don't read current behaviour from it.</li>
+    <li><strong>Consumer vs admin controls differ.</strong> Allowlist/blocklist detail is a Team/Enterprise admin feature; a personal install's per-site approval flow is the one you'll actually see.</li>
+    <li><strong>The injection risk is real and evolving.</strong> Anthropic has described adding safeguards over the pilot; treat the safety model as current-to-date, not settled, and stay conservative on financial and sensitive sites.</li>
+    <li><strong>Now triangulated.</strong> On 20 December 2026 an independent web agent cross-checked this against Anthropic's docs and independent coverage (Engadget, TechCrunch, reviews). Two fixes applied: Chrome-only (not Edge), and Team/Enterprise now default <em>on</em> (HIPAA excepted), not off. The acts-as-you model, paid-only gating and GA timeline all confirmed. Shelf life about a month.</li>
+  </ul>
+  <h3>Image prompts</h3>
+  <p class="plabel">Nano Banana Pro (NBP — hero · 16:9)</p>
+  <pre class="prompt">A browser window seen in three-quarter view with a small pointing-hand cursor reaching inside it to press a rounded button on a simple web form, and one small key shape resting beside the window to suggest saved logins. Color palette emphasizes forest green (#27703D) for the browser frame, button and cursor, with a single warm orange (#A94F08) accent, on a bone-white ground. Rendered in a clean flat-vector editorial infographic style with subtle paper-grain texture, lit by soft diffused light from the upper left casting long gentle shadows. The composition is a three-quarter isometric view, centered, with generous negative space on a warm bone-white ground. The mood is calm, analytical and precise. No real brand logos. Absolutely no text, no letters, no numerals, no signage, and no lettering of any kind anywhere in the image.</pre>
+  <p class="plabel">Midjourney</p>
+  <pre class="prompt">isometric green browser window seen three-quarter, a small pointing-hand cursor reaching inside to press a rounded button on a blank web form, one small orange key beside it for saved logins, flat-vector editorial infographic, subtle paper grain, soft diffused upper-left light, long gentle shadows, forest-green (#27703D) frame and cursor with a warm orange (#A94F08) key accent, bone-white ground, text-free, calm capable mood, no logos --ar 16:9 --v 7</pre>
+</section>
+
+<footer>
+  <p>
+    Compiled 20 December 2026 · fifth in the set, on a second axis.<br>
+    Author: David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana<br>
+    Sources: support.claude.com — get started with Claude in Chrome (12012173), use Claude in Chrome safely (12902428), Chrome admin controls (13065128); claude.com/docs/third-party/claude-desktop/browser and claude.com/docs/cowork/built-in-browser; claude.com/changelog/claude-in-chrome-generally-available; code.claude.com/docs/en/chrome; anthropic.com/news/claude-for-chrome.
+  </p>
+</footer>
+
+</div>

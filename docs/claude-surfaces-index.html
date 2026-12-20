@@ -1,0 +1,161 @@
+<title>Claude Surfaces Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Categorical system: orange = cloud (shared floor); teal=web, blue=desktop, violet=mobile, green=chrome.
+   Each surface also carries a distinct icon, so hue is never the only cue. */
+:root{
+  --paper:#F2F3F4; --surface:#FFFFFF; --ink:#191C1F; --muted:#5C646B; --line:#D6DADD;
+  --cloud:#A94F08; --web:#0F7A85; --desk:#2F4FB5; --mob:#7A3AA6; --chrome:#27703D; --neutral:#44504B;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+    --cloud:#F0924E; --web:#4FB8C4; --desk:#8AA2F0; --mob:#C78EE6; --chrome:#73C98D; --neutral:#9FB0A9; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+  --cloud:#F0924E; --web:#4FB8C4; --desk:#8AA2F0; --mob:#C78EE6; --chrome:#73C98D; --neutral:#9FB0A9; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:840px;margin:0 auto}
+.ic{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header.top{padding-block:44px 24px}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);margin:0 0 14px}
+h1{font-size:clamp(30px,7vw,48px);line-height:1.06;margin:0 0 14px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.dek{font-size:17px;color:var(--muted);margin:0 0 18px;max-width:60ch}
+.byline{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12px;border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--surface)}
+.chip svg{color:var(--cc)} .chip b{color:var(--cc);font-weight:600}
+.chip.cloud{--cc:var(--cloud)} .chip.web{--cc:var(--web)} .chip.desk{--cc:var(--desk)} .chip.mob{--cc:var(--mob)} .chip.chrome{--cc:var(--chrome)}
+.axes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 0}
+.axes>div{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:12px 14px}
+.axes .ah{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;margin:0 0 6px;color:var(--neutral)}
+.axes p{margin:0;font-size:13.5px;color:var(--muted)}
+.axes b{color:var(--ink)}
+@media(max-width:540px){.axes{grid-template-columns:1fr}}
+.note{font-size:13.5px;color:var(--muted);margin:14px 0 0}
+.note b.cloud{color:var(--cloud)}
+h2.lbl{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);margin:40px 0 14px;font-weight:500;border-bottom:1px solid var(--line);padding-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--cardc,var(--neutral));transform:translateY(-2px)}
+.card .thumb{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;border-bottom:1px solid var(--line);background:var(--paper)}
+.card .body{padding:14px 16px 16px;border-top:3px solid var(--cardc,var(--neutral))}
+.card .tag{display:flex;align-items:center;gap:7px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--cardc,var(--neutral));margin:0 0 7px}
+.card h3{font-size:18px;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.card p{margin:0;font-size:14px;color:var(--muted)}
+.card .go{font-family:var(--font-mono);font-size:12px;color:var(--cardc,var(--neutral));margin-top:10px}
+.feature{grid-column:1 / -1;flex-direction:row;align-items:stretch}
+.feature .thumb{width:40%;aspect-ratio:auto;border-bottom:none;border-right:1px solid var(--line)}
+.feature .body{border-top:none;border-left:3px solid var(--cardc);flex:1}
+@media(max-width:620px){.feature{flex-direction:column}.feature .thumb{width:100%;aspect-ratio:16/10;border-right:none;border-bottom:1px solid var(--line)}.feature .body{border-left:none;border-top:3px solid var(--cardc)}}
+.c-web{--cardc:var(--web)} .c-desk{--cardc:var(--desk)} .c-mob{--cardc:var(--mob)} .c-chrome{--cardc:var(--chrome)} .c-cloud{--cardc:var(--cloud)} .c-neutral{--cardc:var(--neutral)}
+footer{padding-block:38px 10px;margin-top:20px;border-top:1px solid var(--line)}
+footer p{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">Field guide · six teardowns · 20 December 2026</p>
+  <h1>Claude Surfaces Field Guide</h1>
+  <p class="dek">One chat, one set of models — but five surfaces that differ on how far they reach beyond the cloud. Start with the map, then open any surface in depth. Everything here is current to 20 December 2026.</p>
+  <p class="byline">By David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana</p>
+
+  <div class="legend">
+    <span class="chip cloud"><svg class="ic" viewBox="0 0 24 24"><path d="M7 18h9a3.5 3.5 0 0 0 .5-6.97A5.5 5.5 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18Z"/></svg> <b>Cloud</b> floor</span>
+    <span class="chip web"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg> <b>Web</b></span>
+    <span class="chip desk"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg> <b>Desktop</b></span>
+    <span class="chip mob"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg> <b>Mobile</b></span>
+    <span class="chip chrome"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3l5.5 16.5 2.2-6.3 6.3-2.2z"/></svg> <b>Chrome</b></span>
+  </div>
+
+  <div class="axes">
+    <div><p class="ah">Axis A · your machine</p><p>Files, shell, local tools, the OS. Only <b>Desktop</b> reaches it.</p></div>
+    <div><p class="ah">Axis B · your logged-in web</p><p>Acting as the signed-in you in your real browser. Only <b>Chrome</b> reaches it.</p></div>
+  </div>
+  <p class="note"><b class="cloud">Orange is the cloud floor</b> — the chat, Projects, artifacts and connectors every surface shares. Web and Mobile raise neither axis; Mobile adds the phone's own senses on top.</p>
+</header>
+
+<h2 class="lbl">Start here</h2>
+<div class="grid">
+  <a class="card feature c-neutral" href="https://claude.ai/artifact/1Gsx57wLdaLJQiNUH4zVc2" target="_blank" rel="noopener">
+    <img class="thumb" src="merged-hero.png" alt="A field map of five colored app panels placed across two crossing axes.">
+    <div class="body">
+      <p class="tag"><svg class="ic" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg> The capstone · all five on one map</p>
+      <h3>Five Claudes, One Map</h3>
+      <p>The whole family on two axes of reach, with a master matrix, the browser-automation family untangled, a decision guide, and the other places Claude reaches you. Read this first.</p>
+      <p class="go">Open →</p>
+    </div>
+  </a>
+</div>
+
+<h2 class="lbl">The surfaces, in depth</h2>
+<div class="grid">
+  <a class="card c-web" href="https://claude.ai/artifact/MZnqqu1wg4DVY7DYf1zEi8" target="_blank" rel="noopener">
+    <img class="thumb" src="hero.png" alt="Exploded wireframe of a chat interface: nav rail, conversation column, output panel.">
+    <div class="body">
+      <p class="tag"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg> Web · the cloud floor</p>
+      <h3>Claude Web Interface Anatomy</h3>
+      <p>Every section of claude.ai in the browser, organised by how long each thing lives. Nav rail, composer, Projects, Your library, Plugins, Settings.</p>
+      <p class="go">Open →</p>
+    </div>
+  </a>
+  <a class="card c-desk" href="https://claude.ai/artifact/6TUABERLCPKFidR2wCTvz3" target="_blank" rel="noopener">
+    <img class="thumb" src="desktop-hero.png" alt="An app window rooted into a laptop and local disk shapes.">
+    <div class="body">
+      <p class="tag"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg> Desktop · axis A</p>
+      <h3>Claude Desktop Anatomy</h3>
+      <p>The only <em>chat</em> Claude that reaches your machine (Claude Code's CLI does too, headless), as a four-rung ladder: files, local code, local MCP, computer use. Plus the managed deployment layer.</p>
+      <p class="go">Open →</p>
+    </div>
+  </a>
+  <a class="card c-mob" href="https://claude.ai/artifact/4DRvi9CPc8Bd4hkdXgcUuo" target="_blank" rel="noopener">
+    <img class="thumb" src="mobile-hero.png" alt="A phone with health, camera, mic and widget icons linked to a cloud.">
+    <div class="body">
+      <p class="tag"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg> Mobile · cloud + the phone's senses</p>
+      <h3>Claude Mobile Anatomy</h3>
+      <p>The cloud Claude with a body: camera, Apple Health / Health Connect, widgets, Shortcuts, Apple Watch — and what it can't do that desktop and web can.</p>
+      <p class="go">Open →</p>
+    </div>
+  </a>
+  <a class="card c-chrome" href="https://claude.ai/artifact/DBWM5hmGB5Z7wgug1JdAiz" target="_blank" rel="noopener">
+    <img class="thumb" src="chrome-hero.png" alt="A browser window with a hand pressing a button inside it and a key for logins.">
+    <div class="body">
+      <p class="tag"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3l5.5 16.5 2.2-6.3 6.3-2.2z"/></svg> Chrome · axis B</p>
+      <h3>Claude in Chrome Anatomy</h3>
+      <p>The extension that acts as the signed-in you in your real browser — a second kind of reach, with its own safety model, and its two look-alikes untangled.</p>
+      <p class="go">Open →</p>
+    </div>
+  </a>
+</div>
+
+<h2 class="lbl">The comparison</h2>
+<div class="grid">
+  <a class="card feature c-neutral" href="https://claude.ai/artifact/6h4w3c3ZGwiB69odrpEbEU" target="_blank" rel="noopener">
+    <img class="thumb" src="compare-hero.png" alt="A teal panel floating free beside a blue panel anchored on a base.">
+    <div class="body">
+      <p class="tag"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M12 7 5 9v5l7-2zM12 7l7 2v5l-7-2z"/></svg> Quick reference · three tiers</p>
+      <h3>Web, Desktop &amp; Mobile</h3>
+      <p>The lighter companion to the map: a three-tier capability matrix and a job-by-job decision guide, before Chrome's second axis enters. Good for a fast "which one" check.</p>
+      <p class="go">Open →</p>
+    </div>
+  </a>
+</div>
+
+<footer>
+  <p>
+    Six artifacts · compiled 20 December 2026 · current to that date.<br>
+    Author: David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana<br>
+    Colour code: orange = the shared cloud floor; teal = Web, blue = Desktop, violet = Mobile, green = Chrome. Each surface also carries its own icon. Links open each artifact in a new tab; all are private to your account.
+  </p>
+</footer>
+
+</div>

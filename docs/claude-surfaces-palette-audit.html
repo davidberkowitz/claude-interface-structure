@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette Audit</title>
+<meta name="description" content="CIEDE2000 separation, colorblind simulation, and WCAG contrast audit of the Claude Surfaces five-hue color system.">
+<style>
+:root{
+  --paper:#F2F3F4; --surface:#FFFFFF; --ink:#1A1F1C; --ink-soft:#55605A; --line:#DDE1DE;
+  --cloud:#A94F08; --cloud-soft:#F6E3D4; --web:#0F7A85; --web-soft:#D7EBED;
+  --desk:#2F4FB5; --desk-soft:#DFE4F7; --mob:#7A3AA6; --mob-soft:#ECE0F4;
+  --chrome:#27703D; --chrome-soft:#DCECE0; --neutral:#44504B; --neutral-soft:#E7E9E6;
+  --pass:#27703D; --warn:#A94F08;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111416; --surface:#191D20; --ink:#E7EAE8; --ink-soft:#9AA6A0; --line:#2B3236;
+  --cloud:#F0924E; --cloud-soft:#2A1A0C; --web:#4FB8C4; --web-soft:#10272A;
+  --desk:#8AA2F0; --desk-soft:#121733; --mob:#C78EE6; --mob-soft:#231031;
+  --chrome:#73C98D; --chrome-soft:#13251A; --neutral:#9FB0A9; --neutral-soft:#242A27;
+  --pass:#73C98D; --warn:#F0924E;
+}}
+:root[data-theme="dark"]{
+  --paper:#111416; --surface:#191D20; --ink:#E7EAE8; --ink-soft:#9AA6A0; --line:#2B3236;
+  --cloud:#F0924E; --cloud-soft:#2A1A0C; --web:#4FB8C4; --web-soft:#10272A;
+  --desk:#8AA2F0; --desk-soft:#121733; --mob:#C78EE6; --mob-soft:#231031;
+  --chrome:#73C98D; --chrome-soft:#13251A; --neutral:#9FB0A9; --neutral-soft:#242A27;
+  --pass:#73C98D; --warn:#F0924E;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:24px 16px 72px}
+main{max-width:760px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);font-weight:700;margin:0 0 6px}
+h1{font-size:1.72rem;line-height:1.18;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:1.12rem;margin:34px 0 10px;letter-spacing:-.005em;display:flex;align-items:center;gap:.5em}
+.sec-num{font-size:.72rem;font-weight:700;color:var(--neutral);border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex:none}
+p{margin:0 0 12px}
+.byline{color:var(--ink-soft);font-size:.82rem;margin:0 0 4px}
+.lede{font-size:1.04rem;color:var(--ink-soft)}
+.verdict{border:1px solid var(--line);border-left:4px solid var(--pass);background:var(--surface);
+  border-radius:10px;padding:14px 16px;margin:18px 0 8px}
+.verdict.warn{border-left-color:var(--warn)}
+.verdict b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 2px}
+.chip{display:inline-flex;align-items:center;gap:.4em;font-size:.78rem;font-weight:600;
+  padding:3px 9px;border-radius:999px;border:1px solid var(--line)}
+.ic{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+.c-cloud{color:var(--cloud);background:var(--cloud-soft)}
+.c-web{color:var(--web);background:var(--web-soft)}
+.c-desk{color:var(--desk);background:var(--desk-soft)}
+.c-mob{color:var(--mob);background:var(--mob-soft)}
+.c-chrome{color:var(--chrome);background:var(--chrome-soft)}
+.c-neutral{color:var(--neutral);background:var(--neutral-soft)}
+.wrap{overflow-x:auto;margin:10px -2px;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.82rem;min-width:420px}
+th,td{padding:7px 9px;text-align:center;border:1px solid var(--line)}
+th{background:var(--surface);font-weight:700}
+td:first-child,th:first-child{text-align:left;font-weight:700;background:var(--surface)}
+.dim{color:var(--ink-soft)}
+.bad{color:var(--warn);font-weight:700}
+.ok{color:var(--pass);font-weight:700}
+figure{margin:14px 0;padding:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px}
+figcaption{font-size:.78rem;color:var(--ink-soft);margin-top:7px}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+code,.ui{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;
+  background:var(--neutral-soft);color:var(--neutral);padding:1px 5px;border-radius:4px}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  overflow-x:auto;font-size:.8rem;line-height:1.5;margin:8px 0}
+pre code{background:none;color:var(--ink);padding:0}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:4px 0}
+.imgmark{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;color:var(--ink-soft);
+  font-size:.8rem;margin:10px 0}
+hr{border:none;border-top:1px solid var(--line);margin:30px 0}
+.foot{color:var(--ink-soft);font-size:.78rem;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Claude Surfaces · Color System</p>
+  <h1>Palette Audit: perceptual distance, colorblindness, contrast</h1>
+  <p class="byline">David Berkowitz · research from Anthropic Claude · color math computed (CIEDE2000 + Machado 2009), triangulated against Gemini + published color-science sources · 2026-12-20 · v2</p>
+  <p class="lede">The five-hue system was checked three ways: how far apart the hues sit perceptually, whether they survive colorblindness, and whether every colored word clears legibility contrast.</p>
+
+  <div class="chips">
+    <span class="chip c-cloud"><svg class="ic" viewBox="0 0 24 24"><path d="M7 18h9a3.5 3.5 0 0 0 .5-6.97A5.5 5.5 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18Z"/></svg>cloud</span>
+    <span class="chip c-web"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg>web</span>
+    <span class="chip c-desk"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg>desktop</span>
+    <span class="chip c-mob"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>mobile</span>
+    <span class="chip c-chrome"><svg class="ic" viewBox="0 0 24 24"><path d="M5 3l5.5 16.5 2.2-6.3 6.3-2.2z"/></svg>chrome</span>
+  </div>
+
+  <div class="verdict warn">
+    <b>Verdict:</b> Contrast passes everywhere and the hues are well separated for normal vision. One real weakness: <b>desktop blue and mobile violet become the same color under red–green colorblindness</b> (~8% of men — about 1 in 12). The laptop/phone icons are what keep them apart — so the redundant encoding isn't decorative, it's load-bearing. A hue shift would fix it at the source.
+  </div>
+
+  <h2><span class="sec-num">1</span>Perceptual distance (CIEDE2000, normal vision)</h2>
+  <p>CIEDE2000 (ΔE) measures how different two colors look to the eye, correcting for the fact that we are far more sensitive to some hue regions than others. Rough reading (no hard consensus on the boundaries): <span class="dim">&lt;1 = imperceptible · 1–2 = perceptible on close inspection · 2–10 = perceptible at a glance · 10+ = clearly different colors.</span> Every pair here clears 15 — well past any threshold, a comfortable categorical palette.</p>
+  <div class="wrap">
+  <table>
+    <tr><th>ΔE light</th><th>cloud</th><th>web</th><th>desk</th><th>mob</th><th>chrome</th><th>neutral</th></tr>
+    <tr><td>cloud</td><td class="dim">—</td><td>44</td><td>48</td><td>46</td><td>46</td><td>33</td></tr>
+    <tr><td>web</td><td>44</td><td class="dim">—</td><td>28</td><td>33</td><td>24</td><td>20</td></tr>
+    <tr><td>desk</td><td>48</td><td>28</td><td class="dim">—</td><td class="bad">16</td><td>46</td><td>29</td></tr>
+    <tr><td>mob</td><td>46</td><td>33</td><td class="bad">16</td><td class="dim">—</td><td>46</td><td>29</td></tr>
+    <tr><td>chrome</td><td>46</td><td>24</td><td>46</td><td>46</td><td class="dim">—</td><td>20</td></tr>
+    <tr><td>neutral</td><td>33</td><td>20</td><td>29</td><td>29</td><td>20</td><td class="dim">—</td></tr>
+  </table>
+  </div>
+  <p class="dim">Closest pair, normal vision: desk–mob at ΔE 16 (light), web–neutral at 16 (dark). Nothing is near collision in ordinary viewing.</p>
+
+  <h2><span class="sec-num">2</span>Colorblind simulation (Machado 2009)</h2>
+  <p>Simulating the three dichromacies tells a different story. Under <b>protanopia</b> and <b>deuteranopia</b> (red–green, the common kind), desk and mob collapse from ΔE 16 to <b>≈3</b> — effectively one color. Violet is "blue + red"; strip the red (long-wavelength cone) response and it falls onto blue.</p>
+  <p class="dim">A calibration note on severity: the simulation uses full dichromacy — the severe end, roughly 2% of men. The larger group, anomalous trichromats, make up the rest of the ~8% and see a <em>weaker</em> version of the same merge. So the collapse shown here is the worst case, not the average case — but the direction holds for everyone with red–green deficiency.</p>
+  <figure>
+    <img src="palette-cvd-sim.png" alt="Simulation grid. Top: light palette; bottom: dark palette. Each has four rows — normal, protanopia, deuteranopia, tritanopia — of six swatches. In the protanopia and deuteranopia rows the desktop and mobile swatches are the same blue. In the tritanopia row, web and chrome both shift toward teal.">
+    <figcaption>Each row is one vision type. Watch the <b>desk</b> and <b>mob</b> columns in the Protanopia and Deuteranopia rows — the same blue. Under Tritanopia, web and chrome drift toward a shared teal (ΔE ≈6–7, close but still separable).</figcaption>
+  </figure>
+  <div class="wrap">
+  <table>
+    <tr><th>Closest pair</th><th>Normal</th><th>Protan</th><th>Deutan</th><th>Tritan</th></tr>
+    <tr><td>Light</td><td>desk–mob 16</td><td class="bad">desk–mob 2.9</td><td class="bad">desk–mob 3.2</td><td>web–chrome 7.2</td></tr>
+    <tr><td>Dark</td><td>web–neutral 16</td><td class="bad">desk–mob 2.7</td><td class="bad">desk–mob 3.3</td><td>web–chrome 5.9</td></tr>
+  </table>
+  </div>
+
+  <h2><span class="sec-num">3</span>Contrast (WCAG, colored text on background)</h2>
+  <p>Every colored token clears the <b>4.5:1</b> minimum for body text, on both paper and card surfaces, in light and dark. The tightest is web in light mode — 4.56 — a pass with almost no margin.</p>
+  <div class="wrap">
+  <table>
+    <tr><th>Token</th><th>Light / paper</th><th>Light / card</th><th>Dark / paper</th><th>Dark / card</th></tr>
+    <tr><td>cloud</td><td class="ok">4.96</td><td class="ok">5.51</td><td class="ok">7.86</td><td class="ok">7.21</td></tr>
+    <tr><td>web</td><td class="ok">4.56</td><td class="ok">5.07</td><td class="ok">7.91</td><td class="ok">7.26</td></tr>
+    <tr><td>desk</td><td class="ok">6.50</td><td class="ok">7.23</td><td class="ok">7.49</td><td class="ok">6.87</td></tr>
+    <tr><td>mob</td><td class="ok">6.34</td><td class="ok">7.04</td><td class="ok">7.43</td><td class="ok">6.82</td></tr>
+    <tr><td>chrome</td><td class="ok">5.45</td><td class="ok">6.05</td><td class="ok">9.22</td><td class="ok">8.46</td></tr>
+    <tr><td>neutral</td><td class="ok">7.58</td><td class="ok">8.42</td><td class="ok">8.15</td><td class="ok">7.48</td></tr>
+  </table>
+  </div>
+
+  <h2><span class="sec-num">4</span>Colored-text consistency</h2>
+  <p>All seven documents were scanned for stray hardcoded color. Result: <b>clean</b>. Zero raw hex in any inline style, CSS rule, or inline SVG outside the <code>:root</code> token block. Every colored word, border, and icon resolves through a palette variable — so a single token edit propagates everywhere, and nothing can drift off-palette by accident.</p>
+
+  <h2><span class="sec-num">5</span>The fix worth considering</h2>
+  <p>Moving mobile from violet toward <b>magenta</b> breaks the red–green collapse at the source, because magenta keeps a lightness difference from blue even when the red channel is gone. It stays obviously distinct from every other hue, keeps the same phone icon, and still passes contrast.</p>
+  <div class="wrap">
+  <table>
+    <tr><th>Mobile hue</th><th>desk–mob<br>normal</th><th>desk–mob<br>protan</th><th>desk–mob<br>deutan</th><th>mob–cloud</th><th>contrast</th></tr>
+    <tr><td>violet (now) <span class="ui">#7A3AA6</span></td><td>16</td><td class="bad">2.9</td><td class="bad">3.2</td><td>46</td><td class="ok">6.3</td></tr>
+    <tr><td>magenta <span class="ui">#A62A74</span></td><td class="ok">29</td><td class="ok">11</td><td class="ok">20</td><td>38</td><td class="ok">5.9</td></tr>
+  </table>
+  </div>
+  <p class="dim">Magenta more than triples the red–green separation (protan 2.9→11, deutan 3.2→20) while every other pairing stays wide. Cost: repaint the <code>--mob</code> token in 7 docs and regenerate the 3 hero images that show the violet phone (mobile, comparison, merged).</p>
+
+  <div class="note">
+    <b>Three-way read.</b><br>
+    <span class="chip c-chrome" style="margin:4px 4px 2px 0">New</span> The palette is contrast-safe and well-separated in normal vision, but one pair fails under the most common colorblindness — the kind of flaw numbers catch and eyeballs miss.<br>
+    <span class="chip c-web" style="margin:6px 4px 2px 0">Confirmed</span> The redundant icon encoding (hue + glyph) was the right call; it's now shown to be the only thing separating desk from mob for the ~8% of men with red–green deficiency (fully for the ~2% with dichromacy, partly for the rest).<br>
+    <span class="chip c-cloud" style="margin:6px 4px 2px 0">Tension</span> "Five distinct hues" and "colorblind-safe" aren't the same guarantee. Blue and violet read as distinct to full-color vision and identical without it.
+  </div>
+
+  <hr>
+  <h2><span class="sec-num">+</span>Illustration prompts</h2>
+  <div class="imgmark">[ Image marker — optional hero, insert above the title ]</div>
+  <p class="dim">Nano Banana (NB2):</p>
+  <pre><code>A single rounded color swatch splitting down the middle into two panels, one deep blue and one violet, floating in a clean studio void. In front of it a translucent lens labeled "red-green" passes over the pair and both panels turn the identical shade of blue, while two small line-art icons — a laptop and a phone — stay crisp and clearly different on top of them. Rendered as a minimalist 3D product-design still with soft diffused studio lighting from the upper left. The composition is centered and symmetrical with generous negative space. Color palette emphasizes cobalt blue, violet, and warm orange accents on a pale neutral ground. The mood is precise, clinical, quietly revealing.</code></pre>
+  <p class="dim">Midjourney:</p>
+  <pre><code>minimalist 3D render, one rounded swatch half cobalt-blue half violet, a translucent "red-green" lens sliding across it merging both halves into the same blue, a small laptop icon and phone icon staying distinct on top, soft studio lighting, centered, pale neutral background, lots of negative space, clinical precise mood, orange accent --ar 16:9 --style raw --v 6.1</code></pre>
+
+  <h2><span class="sec-num">✓</span>Triangulation</h2>
+  <p>Each load-bearing claim was cross-checked against Gemini (gemini-2.5-flash) and published color-science sources. Result: the method and both failure findings hold; two numbers were tightened.</p>
+  <div class="wrap">
+  <table>
+    <tr><th>Claim</th><th>Verdict</th><th>Note</th></tr>
+    <tr><td>Machado 2009 matrices, linear RGB</td><td class="ok">confirmed</td><td>IEEE TVCG 2009; standard method; matches the <code>colour</code> library</td></tr>
+    <tr><td>Violet collapses onto blue (protan/deutan)</td><td class="ok">confirmed</td><td>L-cone response removed → violet's red component drops → reads blue</td></tr>
+    <tr><td>CIEDE2000 thresholds</td><td class="bad">tightened</td><td>JND ≈1, acceptability ≈2; no firm consensus — earlier "&lt;2 indistinguishable" was loose</td></tr>
+    <tr><td>Red–green prevalence</td><td class="bad">tightened</td><td>~8% of men (1 in 12), not 6%; dichromacy (simulated) is the ~2% severe end</td></tr>
+  </table>
+  </div>
+  <p class="dim">Neither correction changes a conclusion: every normal-vision pair sits above ΔE 15, far past any JND, and the blue/violet collapse under red–green vision is confirmed by both the matrices and the mechanism.</p>
+  <p class="foot">Sources: Machado, Oliveira &amp; Fernandes, "A Physiologically-based Model for Simulation of Color Vision Deficiency," <em>IEEE TVCG</em> 15(6):1291–1298, 2009 (<a href="https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html">UFRGS project page</a>); Birch, red–green CVD prevalence ~8% of men / &lt;0.5% of women (<a href="https://pubmed.ncbi.nlm.nih.gov/22472762/">J Opt Soc Am A, 2012</a>; <a href="https://www.colourblindawareness.org/">Colour Blind Awareness</a>); CIEDE2000 JND/acceptability (<a href="https://en.wikipedia.org/wiki/Color_difference">Wikipedia: Color difference</a>, citing CIE 142-2001); Gemini gemini-2.5-flash review, 2026-12-20.</p>
+  <p class="foot">Method: sRGB→Lab (D65), CIEDE2000 (kL=kC=kH=1). Colorblindness via Machado et al. 2009 severity-1.0 matrices in linear RGB. Contrast via WCAG 2.x relative luminance. Backgrounds: light paper #F2F3F4 / card #FFFFFF; dark paper #111416 / card #191D20.</p>
+</main>
+</body>
+</html>

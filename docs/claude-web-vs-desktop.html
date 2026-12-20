@@ -1,0 +1,285 @@
+<title>Web Desktop Mobile Claude</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Shared colour system (consistent across all surface docs):
+   orange = the cloud floor + neutral furniture; teal = web, blue = desktop, violet = mobile.
+   Each surface also carries a distinct icon, so hue is never the only cue. */
+:root{
+  --paper:#F2F3F4; --surface:#FFFFFF; --ink:#191C1F; --muted:#5C646B; --line:#D6DADD;
+  --desk:#2F4FB5; --desk-soft:#DFE4F7; --web:#0F7A85; --web-soft:#D7EBED; --mob:#7A3AA6; --mob-soft:#ECE0F4; --cloud:#A94F08; --cloud-soft:#F6E3D4; --neutral:#44504B; --neutral-soft:#E7E9E6;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+    --desk:#8AA2F0; --desk-soft:#121733; --web:#4FB8C4; --web-soft:#10272A; --mob:#C78EE6; --mob-soft:#231031; --cloud:#F0924E; --cloud-soft:#2A1A0C; --neutral:#9FB0A9; --neutral-soft:#242A27; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+  --desk:#8AA2F0; --desk-soft:#121733; --web:#4FB8C4; --web-soft:#10272A; --mob:#C78EE6; --mob-soft:#231031; --cloud:#F0924E; --cloud-soft:#2A1A0C; color-scheme:dark;
+}
+*{box-sizing:border-box}
+.ic{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.62;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:820px;margin:0 auto}
+header.top{padding-block:44px 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);margin:0 0 14px}
+h1{font-size:clamp(28px,6.5vw,44px);line-height:1.08;margin:0 0 14px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.dek{font-size:17px;color:var(--muted);margin:0 0 20px;max-width:62ch}
+.byline{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+figure{margin:28px 0 0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:3px}
+figcaption{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.6}
+.key{display:flex;gap:16px;flex-wrap:wrap;margin:22px 0 0;font-family:var(--font-mono);font-size:12px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.key .web{color:var(--web)} .key .desk{color:var(--desk)} .key .mob{color:var(--mob)} .key .cloud{color:var(--cloud)}
+.key b{font-weight:600}
+.verdict{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:24px 0 0}
+.verdict>div{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:14px 16px}
+.verdict .web{border-top:3px solid var(--web)} .verdict .desk{border-top:3px solid var(--desk)} .verdict .mob{border-top:3px solid var(--mob)}
+.vhead{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px}
+.verdict .web .vhead{color:var(--web)} .verdict .desk .vhead{color:var(--desk)} .verdict .mob .vhead{color:var(--mob)}
+.verdict p{margin:0;font-size:14.5px}
+@media(max-width:620px){.verdict{grid-template-columns:1fr}}
+nav.toc{margin:24px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:3px}
+nav.toc h2{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+nav.toc ol{margin:0;padding-left:20px;font-size:14.5px}
+nav.toc li{margin-bottom:4px}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+nav.toc a:hover{border-color:var(--neutral);color:var(--neutral)}
+section{padding-block:38px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(21px,4.4vw,27px);line-height:1.2;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sec-num{font-family:var(--font-mono);font-size:11.5px;color:var(--neutral);letter-spacing:.14em;display:block;margin-bottom:9px}
+.sec-kind{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:0 0 18px}
+h3{font-size:16.5px;margin:26px 0 6px;font-weight:600}
+h3.web{color:var(--web)} h3.desk{color:var(--desk)} h3.mob{color:var(--mob)}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:7px}
+code,.ui{font-family:var(--font-mono);font-size:.875em;background:var(--neutral-soft);color:var(--neutral);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:600px;font-size:13.5px}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:500}
+th.web{color:var(--web)} th.desk{color:var(--desk)} th.mob{color:var(--mob)}
+tr:last-child td{border-bottom:none}
+td.yes{color:var(--web);font-weight:600}
+td.deskyes{color:var(--desk);font-weight:600}
+td.mobyes{color:var(--mob);font-weight:600}
+td.no{color:var(--muted)}
+tr.band td{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:9px 11px}
+tr.band td .ic{margin-right:6px}
+tr.band.cloud td{background:var(--cloud-soft);color:var(--cloud)}
+tr.band.desk td{background:var(--desk-soft);color:var(--desk)}
+tr.band.mob td{background:var(--mob-soft);color:var(--mob)}
+tr.band.neutral td{background:var(--neutral-soft);color:var(--neutral)}
+.swipe{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin:0 0 16px}
+.note{border-left:2px solid var(--neutral);padding:2px 0 2px 15px;margin:0 0 16px;color:var(--muted);font-size:15px}
+.flag{border-left:2px solid var(--desk);padding:2px 0 2px 15px;margin:0 0 16px;font-size:15px}
+.flag strong{color:var(--desk)}
+.pick{background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:4px 16px;margin:0 0 14px}
+.pick .q{font-weight:600;margin:14px 0 4px}
+.pick .a{font-family:var(--font-mono);font-size:13px;margin:0 0 12px}
+.pick .a.web{color:var(--web)} .pick .a.desk{color:var(--desk)} .pick .a.mob{color:var(--mob)}
+footer{padding-block:34px}
+footer p{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8}
+a{color:var(--neutral)}
+pre.prompt{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:13px 15px;overflow-x:auto;white-space:pre-wrap;margin:0 0 10px;color:var(--ink)}
+.plabel{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">Interface teardown · which Claude for which job</p>
+  <h1>Web, Desktop &amp; Mobile Claude</h1>
+  <p class="dek">Same chat, same models, same projects. The functional split comes down to one axis — how much of your real machine Claude can reach — and on that axis there are three tiers, not two. Here is the whole thing on one screen, with a decision guide. Current 20 December 2026.</p>
+  <p class="byline">By David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana</p>
+
+  <figure>
+    <img src="compare-hero.png" alt="Split illustration: on the left a teal app panel floating free with a small violet phone beside it over an orange cloud; on the right a blue panel anchored on a hardware base; a thin line divides them.">
+    <figcaption>NBP-1 · Left, weightless in the cloud. Right, bolted to hardware. Mobile sits with the left panel — cloud-sandboxed — but carries sensors the cloud cannot see.</figcaption>
+  </figure>
+
+  <div class="key">
+    <span class="cloud"><svg class="ic" viewBox="0 0 24 24"><path d="M7 18h9a3.5 3.5 0 0 0 .5-6.97A5.5 5.5 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18Z"/></svg> <b>Cloud</b> floor</span>
+    <span class="web"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg> <b>Web</b> (browser)</span>
+    <span class="desk"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg> <b>Desktop</b> (installed app)</span>
+    <span class="mob"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg> <b>Mobile</b> (iOS / Android)</span>
+  </div>
+
+  <div class="verdict">
+    <div class="web">
+      <p class="vhead">Web</p>
+      <p>Cloud-sandboxed, reach from any browser. Best for writing, analysis, research, building artifacts, and long runs you keep off your machine.</p>
+    </div>
+    <div class="desk">
+      <p class="vhead">Desktop</p>
+      <p>The only one that reaches into your computer: local files, local code, local MCP, driving other apps. Required when the task names your machine.</p>
+    </div>
+    <div class="mob">
+      <p class="vhead">Mobile</p>
+      <p>Cloud-sandboxed like web, plus the phone's own senses — camera, location, Apple Health — and home-screen surfaces. Claude in your pocket, not on your computer.</p>
+    </div>
+  </div>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#one">The one axis, three tiers</a></li>
+      <li><a href="#matrix">Capability matrix</a></li>
+      <li><a href="#deskonly">What only Desktop can do</a></li>
+      <li><a href="#mobonly">What only Mobile can do</a></li>
+      <li><a href="#webonly">What the cloud tier does well</a></li>
+      <li><a href="#pick">Which to use for which job</a></li>
+      <li><a href="#traps">The confusing overlaps</a></li>
+      <li><a href="#rigor">Where this is shaky</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="one">
+  <span class="sec-num">01</span>
+  <h2>The one axis, three tiers</h2>
+  <p class="sec-kind">Category: the thesis · Purpose: everything else is a consequence of this</p>
+  <p>Almost every functional difference reduces to <strong>how much of your real machine Claude can reach</strong>. That gives three tiers:</p>
+  <ul>
+    <li><strong style="color:var(--desk)">Desktop</strong> runs as a program on your computer. Your files, shell and other apps are in reach.</li>
+    <li><strong style="color:var(--web)">Web</strong> runs in a cloud container. It reaches the internet and your connected accounts, never the device in front of you.</li>
+    <li><strong style="color:var(--mob)">Mobile</strong> runs in a phone's app sandbox. Like web it cannot reach a computer — but unlike web it can reach the phone's own sensors and home screen.</li>
+  </ul>
+  <p>So web and mobile are the same <em>cloud</em> tier on the question of machine access — both answer "no" to local files, local code, local tools. Mobile then adds a layer web has no hardware for: a camera, a GPS, a health store, a lock screen. Desktop stands alone at the top; web and mobile share the floor but face in different directions.</p>
+  <div class="note">"Structurally cannot" still does the work. A phone app cannot run your laptop's code, and a browser tab cannot read your step count — not missing features, but what each sandbox is built to forbid. No update changes either.</div>
+</section>
+
+<section id="matrix">
+  <span class="sec-num">02</span>
+  <h2>Capability matrix</h2>
+  <p class="sec-kind">Category: the reference · Purpose: the whole split on one screen</p>
+  <div class="tablewrap"><table>
+    <tr><th>Capability</th><th class="web"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg> Web</th><th class="desk"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg> Desktop</th><th class="mob"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg> Mobile</th></tr>
+    <tr class="band cloud"><td colspan="4"><svg class="ic" viewBox="0 0 24 24"><path d="M7 18h9a3.5 3.5 0 0 0 .5-6.97A5.5 5.5 0 0 0 6 9.5 3.5 3.5 0 0 0 7 18Z"/></svg>The shared cloud floor — identical everywhere</td></tr>
+    <tr><td>Chat, Projects, artifacts, output types</td><td class="yes">Yes</td><td class="deskyes">Yes</td><td class="mobyes">Yes</td></tr>
+    <tr><td>Remote connectors (Gmail, Drive, Slack…)</td><td class="yes">Yes</td><td class="deskyes">Yes</td><td class="mobyes">Use yes · set up no</td></tr>
+    <tr><td>Long autonomous runs off your machine</td><td class="yes">Cloud</td><td class="no">Ties up your computer</td><td class="mobyes">Cloud</td></tr>
+    <tr class="band desk"><td colspan="4"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg>Reaching your computer — Desktop only</td></tr>
+    <tr><td>Read / write / delete local files</td><td class="no">No</td><td class="deskyes">Yes</td><td class="no">No</td></tr>
+    <tr><td>Run code on your machine (Code tab)</td><td class="no">Cloud only</td><td class="deskyes">Local shell</td><td class="no">No</td></tr>
+    <tr><td>Local MCP servers &amp; <code>.mcpb</code> extensions</td><td class="no">No</td><td class="deskyes">Yes</td><td class="no">No</td></tr>
+    <tr><td>Computer use — drive other apps</td><td class="no">No</td><td class="deskyes">GA; T/E beta</td><td class="no">No</td></tr>
+    <tr><td>Install an artifact as a native app</td><td class="no">No</td><td class="deskyes">Mac / Win</td><td class="no">No</td></tr>
+    <tr><td>Run on an org's own inference provider</td><td class="no">No</td><td class="deskyes">Bedrock / Vertex</td><td class="no">No</td></tr>
+    <tr class="band mob"><td colspan="4"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>Reaching your phone — Mobile only</td></tr>
+    <tr><td>Camera capture &amp; photo analysis</td><td class="no">No</td><td class="no">No</td><td class="mobyes">Yes</td></tr>
+    <tr><td>Apple Health / Android Health Connect</td><td class="no">No</td><td class="no">No</td><td class="mobyes">Read-only, beta</td></tr>
+    <tr><td>Home / Lock Screen widgets &amp; Shortcuts</td><td class="no">No</td><td class="no">No</td><td class="mobyes">Yes</td></tr>
+    <tr><td>Apple Watch voice</td><td class="no">No</td><td class="no">No</td><td class="mobyes">Yes</td></tr>
+    <tr><td>Reach from any device / in your pocket</td><td class="yes">Any browser</td><td class="no">One machine</td><td class="mobyes">Yes</td></tr>
+    <tr class="band neutral"><td colspan="4">Friction</td></tr>
+    <tr><td>Nothing to install or update</td><td class="yes">Yes</td><td class="no">Install</td><td class="no">App store</td></tr>
+    <tr><td>Change an artifact's sharing settings</td><td class="yes">Yes</td><td class="deskyes">Yes</td><td class="no">View/edit only</td></tr>
+  </table></div>
+  <p class="swipe">↔ swipe the table sideways on a narrow screen</p>
+  <p>Read it in bands. The top band is the tie — the cloud experience is identical on all three. The middle two bands are the real story: one capability set only Desktop has (<span style="color:var(--desk);font-weight:600">your computer</span>), one only Mobile has (<span style="color:var(--mob);font-weight:600">your phone</span>). Web is the surface with no exclusive powers of its own — its advantage is the absence of friction, in the last band.</p>
+</section>
+
+<section id="deskonly">
+  <span class="sec-num">03</span>
+  <h2>What only Desktop can do</h2>
+  <p class="sec-kind">Category: the top tier · Purpose: the reasons to install the app</p>
+  <p>Reaching your computer, in rising order of how much it touches: read, edit and <strong>delete local files</strong>; run your real toolchain in the <strong>Code tab</strong> (incl. SSH); plug in <strong>local MCP servers</strong> and one-click <code>.mcpb</code> extensions; <strong>computer use</strong> to drive other apps; and deploy against an org's <strong>own inference provider</strong>. None of this is reachable from a cloud sandbox — web or mobile. The companion Desktop teardown covers each.</p>
+</section>
+
+<section id="mobonly">
+  <span class="sec-num">04</span>
+  <h2>What only Mobile can do</h2>
+  <p class="sec-kind">Category: the other exclusive tier · Purpose: mobile is not just "web, smaller"</p>
+  <p>Mobile has powers web lacks — they come from the phone's hardware and home screen, not from reaching a computer.</p>
+  <h3 class="mob">Apple Health &amp; Android Health Connect</h3>
+  <p>Claude can <strong>read</strong> your health data — steps, workouts, sleep, heart rate and the rest — to summarise trends or answer questions about them. It is <strong>read-only</strong> (Claude never writes to Health), <strong>beta</strong>, <strong>Pro/Max/Ultra</strong>, <strong>US only</strong>, and <strong>per-category</strong>: the standard iOS Health permission sheet lets you pick exactly which data types to share, changeable later under iOS <span class="ui">Settings → Health → Data Access &amp; Devices → Claude</span>. Android uses the equivalent Health Connect grant. This is built-in access, distinct from third-party health connectors, which must be set up on web or desktop first.</p>
+  <h3 class="mob">The phone's senses</h3>
+  <p>Camera capture and photo analysis, location, microphone — a sandboxed browser tab has none of these as first-class inputs. Point the camera at a thing and ask; web cannot.</p>
+  <h3 class="mob">Home-screen surfaces</h3>
+  <p>A built-in widget (new chat, dictation, camera), custom <strong>Home/Lock Screen widgets you build in chat</strong> (beta), the <span class="ui">Ask Claude</span> App Intent usable in iOS Shortcuts, an <span class="ui">Analyze Photo with Claude</span> control, the share sheet, and <strong>Apple Watch</strong> voice. Claude lives on the phone's surfaces, not only inside its own app.</p>
+  <div class="note">Personal Finance (link bank/card/investment accounts, US, Pro/Max/Ultra) is cloud-side but most at home on mobile, and it got a shoulder-surf <em>privacy mode</em> on 18 Dec — hide balances from people nearby. A control that only makes sense on a device you hold in public.</div>
+</section>
+
+<section id="webonly">
+  <span class="sec-num">05</span>
+  <h2>What the cloud tier does well</h2>
+  <p class="sec-kind">Category: the honest other side · Purpose: Desktop is not a free upgrade</p>
+  <p>Because Desktop is a superset of the cloud chat, it is tempting to call it strictly better. It is not. The cloud tier — web and mobile — wins on:</p>
+  <ul>
+    <li><strong style="color:var(--web)">Reach without a machine.</strong> Any browser, any phone, nothing installed, same session. Desktop is tied to the one computer it is on.</li>
+    <li><strong style="color:var(--web)">No install, no admin rights.</strong> On a locked-down work laptop, web is often the only Claude you can run.</li>
+    <li><strong style="color:var(--web)">Long work runs off your machine.</strong> A cloud task survives your laptop sleeping and never pins your CPU.</li>
+    <li><strong style="color:var(--web)">Smaller attack surface.</strong> A sandbox that cannot reach your files cannot be tricked into harming them. For sensitive accounts, "can't reach the machine" is the feature.</li>
+  </ul>
+  <p>Web and mobile split this tier between them: web is the big-screen, keyboard, do-the-work surface; mobile is the in-pocket, sensor-equipped, capture-and-check surface. Neither reaches your computer, and that is often the point.</p>
+</section>
+
+<section id="pick">
+  <span class="sec-num">06</span>
+  <h2>Which to use for which job</h2>
+  <p class="sec-kind">Category: the decision · Purpose: stop deliberating, start working</p>
+  <div class="pick">
+    <p class="q">Writing, research, analysis, building a doc / deck / dashboard?</p>
+    <p class="a web">→ Web. Big screen, same output types, off your machine.</p>
+    <p class="q">Editing files on your computer, or running code in your real repo?</p>
+    <p class="a desk">→ Desktop. It touches your disk and shell (so does the Claude Code CLI, headless).</p>
+    <p class="q">A long task you want to walk away from?</p>
+    <p class="a web">→ Web / cloud. Survives sleep, does not pin your CPU.</p>
+    <p class="q">On the move, or your only device is a phone?</p>
+    <p class="a mob">→ Mobile. Same cloud chat, in your pocket.</p>
+    <p class="q">Snap a photo to analyse, or ask about your health trends?</p>
+    <p class="a mob">→ Mobile. Camera and Apple Health are phone-only.</p>
+    <p class="q">A widget, Shortcut, or Apple Watch voice query?</p>
+    <p class="a mob">→ Mobile. Home-screen surfaces live only here.</p>
+    <p class="q">Drive other desktop apps, or dictate into them?</p>
+    <p class="a desk">→ Desktop. OS-level reach the cloud tier lacks.</p>
+  </div>
+  <div class="flag"><strong>The honest default.</strong> Cloud unless the task names your computer; between web and mobile, let the device and the sensor decide. "My files / my repo / this app on screen" forces Desktop. "A photo / my steps / a widget / in my pocket" forces Mobile. Everything else is comfortable on web.</div>
+</section>
+
+<section id="traps">
+  <span class="sec-num">07</span>
+  <h2>The confusing overlaps</h2>
+  <p class="sec-kind">Category: where people get it wrong · Purpose: the same word, different meaning</p>
+  <ul>
+    <li><strong>Mobile is not a smaller desktop.</strong> It shares the cloud sandbox with web, so it reaches your <em>phone</em> but never your computer. "I'll do it on my phone instead of my laptop" loses every local-file and local-code capability.</li>
+    <li><strong>Connectors: use on mobile, set up elsewhere.</strong> A connector you configured on web or desktop appears and works on mobile, but you generally cannot add or authorise a new third-party connector from the phone app.</li>
+    <li><strong>Apple Health vs third-party health connectors.</strong> Built-in Apple Health is a phone-native, read-only grant on mobile. A connector like HealthEx is a cloud connector set up on web/desktop. Same topic, different plumbing and different place to turn it on.</li>
+    <li><strong>"Code" means three things now.</strong> Web's Code runs in the cloud; Desktop's Code tab runs on your machine; mobile has no Code surface at all. "Use Claude Code" hides which.</li>
+    <li><strong>Artifacts are cloud objects everywhere.</strong> You can view and edit them on any surface, but you can only change their sharing settings on web or desktop, and only install one as a native app on desktop.</li>
+  </ul>
+</section>
+
+<section id="rigor">
+  <span class="sec-num">08</span>
+  <h2>Where this is shaky</h2>
+  <p class="sec-kind">Category: epistemic status · Purpose: what not to over-trust</p>
+  <ul>
+    <li><strong>Plan, platform and region footnotes everywhere.</strong> Apple Health is beta / Pro-Max-Ultra / US-only; custom widgets are beta on recent iOS and Android; computer use is GA on Pro/Max/Ultra and beta for Team/Enterprise; mobile location is unavailable to Team/Enterprise. "Mobile can" and "Desktop can" almost always carry a footnote.</li>
+    <li><strong>The three-tier framing is a simplification.</strong> It holds for capability, not always for availability — a managed desktop can switch pieces off, and mobile features gate on OS version and region.</li>
+    <li><strong>Apple Health launch date is muddy.</strong> Anthropic's healthcare post described it as "rolling out this week"; the apps release notes date the health feature earlier in 2026. The capability is current; the exact first-ship date I could not pin down.</li>
+    <li><strong>Now triangulated.</strong> On 20 December 2026 four independent web agents plus Gemini cross-checked these claims against Anthropic's docs and independent coverage. The three-tier split held; one fix applied — computer use is GA on Pro/Max/Ultra and beta for Team/Enterprise (not Team/Enterprise-only). Still current-to-publication; shelf life about a month.</li>
+  </ul>
+  <h3>Image prompts</h3>
+  <p class="plabel">Nano Banana Pro (NBP — hero · 16:9)</p>
+  <pre class="prompt">A split composition: on the left a translucent teal app panel floating weightless in empty space with a small violet smartphone drifting beside it; on the right a near-identical indigo-blue panel anchored firmly onto a small matte hardware base with short legs touching a surface; a thin vertical divider line runs down the centre; a faint soft cloud underlies the weightless left side. Color palette emphasizes teal (#0F7A85) and violet (#7A3AA6) on the weightless left, indigo-blue (#2F4FB5) on the anchored right, and a warm amber-orange (#A94F08) cloud, on a bone-white ground. Rendered in a clean flat-vector editorial infographic style with subtle paper-grain texture, lit by soft diffused light from the upper left casting long gentle shadows. The composition is a three-quarter isometric view, centered, with generous negative space on a warm bone-white ground. The mood is calm, analytical and precise. No real brand logos. Absolutely no text, no letters, no numerals, no signage, and no lettering of any kind anywhere in the image.</pre>
+  <p class="plabel">Midjourney</p>
+  <pre class="prompt">split composition, left a translucent teal app panel floating weightless with a small violet smartphone beside it over a faint orange cloud, right a near-identical indigo-blue panel anchored on a small matte hardware base with legs, thin vertical divider down the centre, flat-vector editorial infographic, subtle paper grain, soft diffused upper-left light, long gentle shadows, teal (#0F7A85) and violet (#7A3AA6) weightless left, indigo-blue (#2F4FB5) anchored right, warm orange (#A94F08) cloud, bone-white ground, text-free, calm analytical mood, no logos --ar 16:9 --v 7</pre>
+</section>
+
+<footer>
+  <p>
+    Compiled 20 December 2026 · companion to Claude Web Interface Anatomy, Claude Desktop Anatomy and Claude Mobile Anatomy.<br>
+    Author: David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana<br>
+    Sources: support.claude.com — use Claude with iOS apps (11869619), Android apps (11869629), iOS intents/shortcuts/widgets (10263469), custom widgets iOS (18999074) / Android (18999073), connectors (11176164), artifacts (17153992); claude.com/docs/third-party/claude-desktop; code.claude.com/docs; claude.com/changelog (home-screen widgets, Apple Watch voice, SSH GA, computer use beta, Personal Finance privacy mode); anthropic.com/news/healthcare-life-sciences.
+  </p>
+</footer>
+
+</div>

@@ -1,0 +1,237 @@
+<title>Claude Desktop Anatomy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column; mono is the voice of literal UI labels. Lens = proximity to your machine. */
+:root{
+  --paper:#F2F3F4; --surface:#FFFFFF; --ink:#191C1F; --muted:#5C646B; --line:#D6DADD;
+  --accent:#2F4FB5; --accent-soft:#DFE4F7; --cool:#A94F08; --new:#A94F08; --new-soft:#F6E3D4;
+  --warn:#7A5A00; --warn-soft:#F3EAD2; --neutral:#44504B; --neutral-soft:#E7E9E6;
+  --font-body:"IBM Plex Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+    --accent:#8AA2F0; --accent-soft:#121733; --cool:#F0924E; --new:#F0924E; --new-soft:#2A1A0C;
+    --warn:#D7B25A; --warn-soft:#2A2411; --neutral:#9FB0A9; --neutral-soft:#242A27; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#111416; --surface:#191D20; --ink:#E8EAEB; --muted:#9AA3A9; --line:#2C3236;
+  --accent:#8AA2F0; --accent-soft:#121733; --cool:#F0924E; --new:#F0924E; --new-soft:#2A1A0C;
+  --warn:#D7B25A; --warn-soft:#2A2411; --neutral:#9FB0A9; --neutral-soft:#242A27; color-scheme:dark;
+}
+*{box-sizing:border-box}
+.ic{width:1em;height:1em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.62;margin:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:760px;margin:0 auto}
+header.top{padding-block:44px 28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);margin:0 0 14px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:0 0 14px;font-weight:600;letter-spacing:-.02em;text-wrap:balance}
+.dek{font-size:17px;color:var(--muted);margin:0 0 20px;max-width:58ch}
+.byline{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8;margin:0}
+figure{margin:28px 0 0}
+figure img{display:block;width:100%;max-width:100%;border:1px solid var(--line);border-radius:3px}
+figcaption{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-top:9px;line-height:1.6}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:3px;padding:18px 20px;margin:28px 0 0}
+.verdict .vlabel{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.verdict p{margin:0;font-size:16.5px}
+nav.toc{margin:28px 0 0;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:3px}
+nav.toc h2{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:500}
+nav.toc ol{margin:0;padding-left:20px;font-size:14.5px}
+nav.toc li{margin-bottom:4px}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+nav.toc a:hover{border-color:var(--neutral);color:var(--neutral)}
+section{padding-block:38px;border-bottom:1px solid var(--line)}
+h2{font-size:clamp(21px,4.4vw,27px);line-height:1.2;margin:0 0 6px;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.sec-num{font-family:var(--font-mono);font-size:11.5px;color:var(--neutral);letter-spacing:.14em;display:block;margin-bottom:9px}
+.sec-kind{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin:0 0 18px}
+h3{font-size:16.5px;margin:26px 0 6px;font-weight:600}
+p{margin:0 0 14px}
+ul{margin:0 0 14px;padding-left:20px}
+li{margin-bottom:7px}
+code,.ui{font-family:var(--font-mono);font-size:.875em;background:var(--neutral-soft);color:var(--neutral);padding:1px 5px;border-radius:2px;white-space:nowrap}
+.tablewrap{overflow-x:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:430px;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+tr:last-child td{border-bottom:none}
+.swipe{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin:0 0 16px}
+.note{border-left:2px solid var(--cool);padding:2px 0 2px 15px;margin:0 0 16px;color:var(--muted);font-size:15px}
+.flag{border-left:2px solid var(--accent);padding:2px 0 2px 15px;margin:0 0 16px;font-size:15px}
+.flag strong{color:var(--accent)}
+.danger{border-left:2px solid var(--warn);background:var(--warn-soft);padding:12px 15px;margin:0 0 16px;font-size:15px;border-radius:0 3px 3px 0}
+.danger strong{color:var(--warn)}
+.ladder{list-style:none;padding:0;margin:0 0 16px;counter-reset:rung}
+.ladder li{position:relative;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);margin:0}
+.ladder li:last-child{border-bottom:none}
+.ladder li::before{counter-increment:rung;content:counter(rung);position:absolute;left:0;top:10px;font-family:var(--font-mono);font-size:12px;color:var(--accent);border:1px solid var(--line);border-radius:999px;width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+footer{padding-block:34px}
+footer p{font-family:var(--font-mono);font-size:12px;color:var(--muted);line-height:1.8}
+a{color:var(--neutral)}
+pre.prompt{font-family:var(--font-mono);font-size:12px;line-height:1.55;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:13px 15px;overflow-x:auto;white-space:pre-wrap;margin:0 0 10px;color:var(--ink)}
+.plabel{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+</style>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2.5 19.5h19"/></svg> Interface teardown · the machine-side Claude</p>
+  <h1>Claude Desktop Anatomy</h1>
+  <p class="dek">The Claude Desktop app is the Claude <em>with a window</em> that can touch your actual computer — read and delete your files, run code on your disk, and move your mouse (its headless twin, the Claude Code CLI, reaches the machine too). This maps what that buys you and what it costs. Current 20 December 2026.</p>
+  <p class="byline">By David Berkowitz<br>Research: Anthropic Claude · Images: Google Gemini Nano Banana</p>
+
+  <figure>
+    <img src="desktop-hero.png" alt="Isometric illustration of a translucent app window floating above a laptop base, connected downward by thin lines into folder and disk shapes beneath the keyboard.">
+    <figcaption>NBP-1 · The defining fact: the desktop app is software rooted into your hardware. Every section below is a rung on that root.</figcaption>
+  </figure>
+
+  <div class="verdict">
+    <p class="vlabel">The one-line version</p>
+    <p>The web app runs in a sandbox in Anthropic's cloud. The desktop app runs on <strong>your machine</strong>. Everything distinctive about Desktop follows from that one fact — and so does everything you have to be careful about.</p>
+  </div>
+
+  <nav class="toc">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#lens">The lens: reach into your machine</a></li>
+      <li><a href="#window">The window itself</a></li>
+      <li><a href="#files">Local files</a></li>
+      <li><a href="#code">The Code tab</a></li>
+      <li><a href="#mcp">Local MCP &amp; extensions</a></li>
+      <li><a href="#computer">Computer use &amp; dictation</a></li>
+      <li><a href="#apps">Artifacts as apps</a></li>
+      <li><a href="#managed">Deployment &amp; managed settings</a></li>
+      <li><a href="#rigor">Where this is shaky</a></li>
+    </ol>
+  </nav>
+</header>
+
+<section id="lens">
+  <span class="sec-num">01</span>
+  <h2>The lens: reach into your machine</h2>
+  <p class="sec-kind">Category: mental model · Purpose: orders everything else</p>
+  <p>The web teardown was organised by how long a thing lives. Desktop needs a different axis, because its whole reason to exist is a ladder of <strong>how far into your computer Claude is allowed to reach</strong>. Read the app as four rungs:</p>
+  <ol class="ladder">
+    <li><strong>Cloud-only.</strong> The same chat, projects, artifacts and connectors as the web. Nothing touches your disk.</li>
+    <li><strong>Reads and writes your files.</strong> You attach folders; Claude can open, edit and permanently delete what is inside them.</li>
+    <li><strong>Runs code on your machine.</strong> The Code tab executes commands in your shell, against your real toolchain and credentials.</li>
+    <li><strong>Drives your whole OS.</strong> Computer use clicks and types in approved apps; dictation types into any window.</li>
+  </ol>
+  <p>Web stops at rung 1. Desktop is the only <em>windowed</em> surface that climbs to rungs 2, 3 and 4 — its Code tab is Claude Code, and the terminal CLI climbs the same file-and-code rungs headless. When you are deciding whether a task needs the desktop app at all, you are really asking which rung it needs.</p>
+  <div class="note">The ladder is also a risk gradient. Each rung up hands Claude more of your machine, and the controls that matter — folder selection, sandbox toggles, the "approve this app" prompt — are the railings between rungs. Most desktop mistakes are a task run one rung higher than it needed.</div>
+</section>
+
+<section id="window">
+  <span class="sec-num">02</span>
+  <h2>The window itself</h2>
+  <p class="sec-kind">Category: the frame · Purpose: what the native app adds around the chat</p>
+  <p>Inside, the chat is the chat — same composer, same output types, same Projects and Your library as the web. The native shell adds its own affordances around it:</p>
+  <ul>
+    <li><strong>Two tabs.</strong> A <span class="ui">Chat</span> surface and a <span class="ui">Code</span> surface. A single <span class="ui">desktopHome</span> setting now governs which the app opens to; the older separate Cowork/Chat tab switches stopped being read on 17 December.</li>
+    <li><strong>Always within reach.</strong> A menu-bar / system-tray presence and a global keyboard shortcut mean the app is one keystroke away over whatever you are doing, which a browser tab is not.</li>
+    <li><strong>It can see your screen.</strong> Screenshot capture and, at rung 4, direct control of other windows — things a sandboxed web tab is structurally forbidden from doing.</li>
+  </ul>
+  <div class="flag"><strong>Mind the surface word.</strong> Several controls act per surface — <span class="ui">Claude only</span>, <span class="ui">Code only</span>, or <span class="ui">Everywhere</span>. A tool you "turned off" may still be live on the other tab. When something behaves differently than you expect, check which surface the setting named.</div>
+</section>
+
+<section id="files">
+  <span class="sec-num">03</span>
+  <h2>Local files</h2>
+  <p class="sec-kind">Category: rung 2 · Purpose: read, write, and delete on your disk</p>
+  <p>This is the first thing the web simply cannot do. You grant access by <strong>attaching folders</strong>; inside them, Claude can read, create, edit — and permanently delete — files. A folder you attach can be set to open already-trusted, skipping the per-task trust prompt.</p>
+  <div class="danger"><strong>The sharpest edge in the whole app.</strong> "Delete" here is a real delete, not a trash. Anthropic's own guidance is to attach a dedicated working folder rather than your home directory or a whole drive. Broad access plus an autonomous run is how people lose files they meant to keep. Scope the folder to the job.</div>
+  <h3>Where the trust lives</h3>
+  <p>Folder trust, Code configuration and MCP setup are stored in <code>~/.claude/</code> and <code>~/.claude.json</code> and are <strong>shared between the desktop app and the <code>claude</code> terminal CLI</strong> — trust a folder in one and the other sees it. On managed machines an admin can pin the allowed folders, and that allowlist can also limit which of a project's folders a chat may read.</p>
+  <div class="note">The folder allowlist governs Claude's own file tools. It does <em>not</em> fence a local MCP server you installed — those run as you, with your full user permissions. Rung 2's railing does not extend to rung 3.</div>
+</section>
+
+<section id="code">
+  <span class="sec-num">04</span>
+  <h2>The Code tab</h2>
+  <p class="sec-kind">Category: rung 3 · Purpose: run code on your real machine</p>
+  <p>The <span class="ui">Code</span> tab is full Claude Code inside the app: it runs commands in your shell, against your installed tools, your logins, your local repos. It shares its configuration with the terminal CLI, so a session you start in the app and one you start in a terminal are the same Claude Code with the same trusted folders and MCP servers.</p>
+  <ul>
+    <li><strong>SSH sessions</strong> went generally available on 15 December — drive a remote host's shell from the app, not just your own machine.</li>
+    <li><strong>Sandbox toggles</strong> live under <span class="ui">Settings → Code</span>: <span class="ui">Local sandbox</span> and <span class="ui">Strict sandbox mode</span>, plus a control to block reads outside the session's working directories.</li>
+    <li><strong>On Windows,</strong> WSL sessions; an iOS simulator can be enabled on the relevant setups.</li>
+  </ul>
+  <div class="flag"><strong>This is rung 3, and it is the one people underestimate.</strong> The Code tab is not "chat that writes code." It executes. Treat a Code session the way you would treat handing someone your unlocked terminal — because mechanically, that is what it is. The sandbox toggles are the railing; know whether they are on before an autonomous run.</div>
+</section>
+
+<section id="mcp">
+  <span class="sec-num">05</span>
+  <h2>Local MCP &amp; extensions</h2>
+  <p class="sec-kind">Category: rung 2–3 · Purpose: connect tools that live on your machine</p>
+  <p>The web app reaches external services only through <strong>remote connectors</strong> — a server somewhere Anthropic can tunnel to. The desktop app adds the other kind: <strong>local MCP servers</strong> that run as processes on your own computer, able to touch anything you can.</p>
+  <ul>
+    <li><strong>Desktop Extensions</strong> (<code>.mcpb</code> files) install a local server in one click — the install path the web has no equivalent for.</li>
+    <li>You manage them under <span class="ui">Settings → Developer</span>, or where that page is absent, <span class="ui">Settings → Desktop app → Manage</span> beside <span class="ui">Extensions → Local MCP servers</span>.</li>
+    <li>Remote MCP servers and <code>.mcpb</code> files <strong>cannot</strong> be added from web settings — this is desktop-only ground.</li>
+    <li>Servers defined in <code>claude_desktop_config.json</code> also load into the Code tab's sessions, alongside the CLI's own <code>.mcp.json</code> and <code>~/.claude.json</code>.</li>
+  </ul>
+  <div class="danger"><strong>A local MCP server is code you are choosing to run as yourself.</strong> It is outside the folder allowlist and inherits your full permissions. One-click install is convenient and is exactly why the trust question matters: install a local server the way you would install any desktop app, not the way you toggle a web connector.</div>
+</section>
+
+<section id="computer">
+  <span class="sec-num">06</span>
+  <h2>Computer use &amp; dictation</h2>
+  <p class="sec-kind">Category: rung 4 · Purpose: drive the OS itself</p>
+  <p>The top rung: Claude acting on your machine beyond its own files and shell.</p>
+  <ul>
+    <li><strong>Computer use</strong> — Claude clicks and types in desktop apps you approve (GA on Pro/Max/Ultra; beta for Team/Enterprise; through the Code tab). Pressing system key combinations needs an explicit <span class="ui">Use system shortcuts</span> permission on top of app approval.</li>
+    <li><strong>Dictation / quick write</strong> (beta) — speak and Claude types the words <em>at your cursor, in any other app</em>, on macOS, Windows and Linux (X11). This is an OS-level input path no browser tab can offer.</li>
+    <li><strong>Saved browser logins</strong> and a <strong>secure form for PINs and API keys</strong> (18 Dec) let a browser task authenticate without you pasting secrets into the chat.</li>
+  </ul>
+  <div class="note">Voice is now a full composer, not a transcriber: on the desktop app it can create and update documents, decks and sheets while it keeps talking. Dictation and voice-to-output are two different features — one types into other apps, the other builds artifacts inside Claude.</div>
+</section>
+
+<section id="apps">
+  <span class="sec-num">07</span>
+  <h2>Artifacts as apps</h2>
+  <p class="sec-kind">Category: output, made native · Purpose: an artifact that leaves the browser</p>
+  <p>An artifact built in a chat can be <strong>installed as a desktop app</strong> on Mac and Windows (beta since 24 November), running in its own window outside any browser tab. The thing you made stops being a page inside Claude and becomes a program on your dock.</p>
+  <p>It is a small feature with an outsized direction: the web app pushes work <em>into</em> the conversation, and this pushes a finished output <em>out</em> of it, onto your machine as software. On Desktop, the output types are also the only Claude that can turn their results into something that outlives the chat window.</p>
+</section>
+
+<section id="managed">
+  <span class="sec-num">08</span>
+  <h2>Deployment &amp; managed settings</h2>
+  <p class="sec-kind">Category: the enterprise layer · Purpose: how orgs run Desktop on their own terms</p>
+  <p>Desktop is also the surface regulated organisations deploy, because it can point at an inference provider the org controls rather than Anthropic's own API.</p>
+  <ul>
+    <li><strong>Third-party providers</strong> — an org can run Claude Desktop against Amazon Bedrock or Google Vertex, and since 10 December against Claude Platform on AWS or Claude Models on Google Cloud (Anthropic-managed). The managed configuration alone picks the provider; the Code tab ignores any provider environment variables a user sets.</li>
+    <li><strong>Managed settings</strong> arrive as MDM keys, a local JSON config, a bootstrap file, or the Admin Console — covering which tabs exist, web search and fetch policy, egress hosts, sandbox requirements, session retention, and standing tool approvals.</li>
+    <li><strong>Design and Slides</strong> went GA on third-party deployments on 15 December, so regulated orgs on Bedrock or Google Cloud can finally use the visual output types.</li>
+  </ul>
+  <div class="flag"><strong>Why a consumer should care.</strong> On a managed machine, the controls in this teardown may be set by an admin, not you — a greyed row reads <span class="ui">Restricted by your admin</span>. If a desktop capability is missing that this page says exists, the answer is usually policy, not a bug.</div>
+</section>
+
+<section id="rigor">
+  <span class="sec-num">09</span>
+  <h2>Where this is shaky</h2>
+  <p class="sec-kind">Category: epistemic status · Purpose: what not to trust</p>
+  <ul>
+    <li><strong>Consumer vs managed labels diverge.</strong> Much of the exact-string detail in Anthropic's docs is written for third-party and enterprise deployments. On a personal Mac or PC the menu wording can differ from the admin references these labels came from.</li>
+    <li><strong>Settings paths move.</strong> Local MCP management is documented as <span class="ui">Settings → Developer</span> <em>or</em> <span class="ui">Settings → Desktop app → Extensions</span> depending on build. Trust the capability, verify the path on your own screen.</li>
+    <li><strong>Platform coverage is uneven.</strong> Dictation is macOS / Windows / Linux (X11); install-as-app is Mac / Windows; WSL is Windows; computer use is GA on Pro/Max/Ultra and beta for Team/Enterprise. "Desktop can do X" almost always carries a platform and plan footnote.</li>
+    <li><strong>Pace.</strong> The desktop configuration changelog shipped multiple releases in December alone. Version thresholds gate features; a capability can be present in the product and absent on an un-updated install.</li>
+    <li><strong>Now triangulated.</strong> On 20 December 2026 an independent web agent cross-checked these claims against Anthropic's docs and independent coverage: local files, local MCP / <code>.mcpb</code>, the built-in browser and install-as-app all confirmed. One fix applied — computer use is GA on Pro/Max/Ultra and beta <em>only</em> for Team/Enterprise (the gating was stated backwards). A Linux desktop app (beta) also exists. Shelf life about a month.</li>
+  </ul>
+  <h3>Image prompts</h3>
+  <p class="plabel">Nano Banana Pro (NBP — hero · 16:9)</p>
+  <pre class="prompt">A single translucent application window anchored by short roots and cables that plug down into a small matte laptop and a stack of local hard-disk shapes directly beneath it, firmly bolted to hardware; a faint soft cloud floats in the far background, joined to the window by one thin line. Color palette emphasizes deep indigo-blue (#2F4FB5) for the window, laptop and disks, with a muted warm orange (#A94F08) distant cloud, on a bone-white ground. Rendered in a clean flat-vector editorial infographic style with subtle paper-grain texture, lit by soft diffused light from the upper left casting long gentle shadows. The composition is a three-quarter isometric view, centered, with generous negative space on a warm bone-white ground. The mood is calm, analytical and precise. No real brand logos. Absolutely no text, no letters, no numerals, no signage, and no lettering of any kind anywhere in the image.</pre>
+  <p class="plabel">Midjourney</p>
+  <pre class="prompt">isometric translucent app window bolted by short roots and cables down into a matte laptop and a stack of local hard-disk shapes, firmly grounded to hardware, a faint orange cloud in the background joined by one thin line, flat-vector editorial infographic, subtle paper grain, soft diffused upper-left light, long gentle shadows, indigo-blue (#2F4FB5) window and hardware with a warm orange (#A94F08) cloud, bone-white ground, text-free, calm grounded mood, no logos --ar 16:9 --v 7</pre>
+</section>
+
+<footer>
+  <p>
+    Compiled 20 December 2026.<br>
+    Author: David Berkowitz · Research: Anthropic Claude · Images: Google Gemini Nano Banana<br>
+    Sources: claude.com/docs/third-party/claude-desktop (local-access, data-storage, extensions, configuration, web-tools, configuration-changelog); code.claude.com/docs (desktop, desktop-changelog); claude.com/changelog (SSH sessions GA, computer use beta, quick write dictation, new inference providers, install artifact as app); support.claude.com enterprise configuration for Claude Desktop (12622667) and Cowork safety (13364135).
+  </p>
+</footer>
+
+</div>

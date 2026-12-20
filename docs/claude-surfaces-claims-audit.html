@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claims Audit</title>
+<meta name="description" content="Independent triangulation of the product and interface claims across the seven Claude Surfaces documents, against live Anthropic documentation, independent coverage, and Gemini.">
+<style>
+:root{
+  --paper:#F2F3F4; --surface:#FFFFFF; --ink:#1A1F1C; --ink-soft:#55605A; --line:#DDE1DE;
+  --cloud:#A94F08; --cloud-soft:#F6E3D4; --web:#0F7A85; --web-soft:#D7EBED;
+  --desk:#2F4FB5; --desk-soft:#DFE4F7; --mob:#7A3AA6; --mob-soft:#ECE0F4;
+  --chrome:#27703D; --chrome-soft:#DCECE0; --neutral:#44504B; --neutral-soft:#E7E9E6;
+  --pass:#27703D; --warn:#A94F08; --wrong:#B0243B;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111416; --surface:#191D20; --ink:#E7EAE8; --ink-soft:#9AA6A0; --line:#2B3236;
+  --cloud:#F0924E; --cloud-soft:#2A1A0C; --web:#4FB8C4; --web-soft:#10272A;
+  --desk:#8AA2F0; --desk-soft:#121733; --mob:#C78EE6; --mob-soft:#231031;
+  --chrome:#73C98D; --chrome-soft:#13251A; --neutral:#9FB0A9; --neutral-soft:#242A27;
+  --pass:#73C98D; --warn:#F0924E; --wrong:#F2889B;
+}}
+:root[data-theme="dark"]{
+  --paper:#111416; --surface:#191D20; --ink:#E7EAE8; --ink-soft:#9AA6A0; --line:#2B3236;
+  --cloud:#F0924E; --cloud-soft:#2A1A0C; --web:#4FB8C4; --web-soft:#10272A;
+  --desk:#8AA2F0; --desk-soft:#121733; --mob:#C78EE6; --mob-soft:#231031;
+  --chrome:#73C98D; --chrome-soft:#13251A; --neutral:#9FB0A9; --neutral-soft:#242A27;
+  --pass:#73C98D; --warn:#F0924E; --wrong:#F2889B;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:24px 16px 72px}
+main{max-width:800px;margin:0 auto}
+.eyebrow{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--neutral);font-weight:700;margin:0 0 6px}
+h1{font-size:1.72rem;line-height:1.18;margin:0 0 10px;letter-spacing:-.01em}
+h2{font-size:1.12rem;margin:34px 0 10px;letter-spacing:-.005em;display:flex;align-items:center;gap:.5em}
+.sec-num{font-size:.72rem;font-weight:700;color:var(--neutral);border:1px solid var(--line);border-radius:5px;padding:1px 6px;flex:none}
+p{margin:0 0 12px}
+.byline{color:var(--ink-soft);font-size:.82rem;margin:0 0 4px}
+.lede{font-size:1.04rem;color:var(--ink-soft)}
+.verdict{border:1px solid var(--line);border-left:4px solid var(--pass);background:var(--surface);border-radius:10px;padding:14px 16px;margin:18px 0 8px}
+.verdict b{color:var(--ink)}
+.scoreline{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 2px}
+.pill{display:inline-flex;align-items:center;gap:.4em;font-size:.78rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.pill.g{color:var(--pass);background:var(--chrome-soft)}
+.pill.w{color:var(--warn);background:var(--cloud-soft)}
+.pill.r{color:var(--wrong);border-color:var(--wrong)}
+.wrap{overflow-x:auto;margin:10px -2px;border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.82rem;min-width:540px}
+th,td{padding:8px 10px;text-align:left;border:1px solid var(--line);vertical-align:top}
+th{background:var(--surface);font-weight:700;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-soft)}
+td:first-child{font-weight:600}
+.v{font-weight:700;white-space:nowrap}
+.v.ok{color:var(--pass)} .v.stale{color:var(--warn)} .v.bad{color:var(--wrong)}
+.tag{display:inline-block;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:4px;margin-right:4px}
+.t-desk{color:var(--desk);background:var(--desk-soft)} .t-chrome{color:var(--chrome);background:var(--chrome-soft)}
+.t-mob{color:var(--mob);background:var(--mob-soft)} .t-web{color:var(--web);background:var(--web-soft)}
+.t-cloud{color:var(--cloud);background:var(--cloud-soft)}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.chip{display:inline-flex;align-items:center;gap:.4em;font-size:.76rem;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line)}
+.c-chrome{color:var(--chrome);background:var(--chrome-soft)}
+.c-web{color:var(--web);background:var(--web-soft)}
+.c-cloud{color:var(--cloud);background:var(--cloud-soft)}
+code,.ui{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.84em;background:var(--neutral-soft);color:var(--neutral);padding:1px 5px;border-radius:4px}
+ul{margin:0 0 12px;padding-left:20px}
+li{margin:5px 0}
+pre{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.5;margin:8px 0}
+pre code{background:none;color:var(--ink);padding:0}
+.imgmark{border:1px dashed var(--line);border-radius:8px;padding:8px 12px;color:var(--ink-soft);font-size:.8rem;margin:10px 0}
+hr{border:none;border-top:1px solid var(--line);margin:30px 0}
+.foot{color:var(--ink-soft);font-size:.78rem;margin-top:8px}
+.foot a{color:var(--neutral)}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Claude Surfaces · Fact-Check</p>
+  <h1>Claims Audit: triangulating the seven docs against reality</h1>
+  <p class="byline">David Berkowitz · research from Anthropic Claude · triangulated against live Anthropic documentation, independent coverage &amp; Gemini (4 parallel web agents + framing check) · 2026-12-20 · v1</p>
+  <p class="lede">The capstone admitted its own gap: "one source family, no triangulation… no independent source corroborates the split." This closes it. The two-axis structure holds. Independent checking found two flat errors, four things that have gone stale, and a handful of overstatements to soften.</p>
+
+  <div class="scoreline">
+    <span class="pill g">✓ structure confirmed</span>
+    <span class="pill r">2 wrong</span>
+    <span class="pill w">4 stale</span>
+    <span class="pill w">~4 to soften</span>
+  </div>
+
+  <div class="verdict">
+    <b>Verdict:</b> The spine of the whole set — Desktop owns machine-reach, Chrome owns logged-in-browser reach, Mobile adds the phone's senses, Web is the bare cloud floor — is <b>independently confirmed</b>. The failures are in the fine print: one capability's plan-gating is printed backwards, one browser is named wrong, and the product moved under a few claims between writing and now. None of them breaks the map; all of them are fixable with token edits.
+  </div>
+
+  <h2><span class="sec-num">1</span>Fix — two flat errors</h2>
+  <div class="wrap">
+  <table>
+    <tr><th>Claim as written</th><th>Verdict</th><th>Reality (Dec 2026)</th></tr>
+    <tr>
+      <td><span class="tag t-desk">Desktop</span> Computer use is <b>Team/Enterprise beta</b> (matrix cell "Beta"; §04 "Desktop, beta, Team/Ent"; §05 "(Team/Enterprise beta)")</td>
+      <td class="v bad">WRONG — backwards</td>
+      <td><b>GA on Pro / Max / Ultra</b> (toggle, sometimes on by default). Beta <em>only</em> for Team/Enterprise (off until an Owner enables). The gating is inverted.</td>
+    </tr>
+    <tr>
+      <td><span class="tag t-chrome">Chrome</span> Acts in your <b>Chrome / Edge</b> (matrix "Chrome/Edge logins"; §04 "real Chrome / Edge"; standalone)</td>
+      <td class="v bad">WRONG — Edge</td>
+      <td><b>Desktop Google Chrome only.</b> Anthropic explicitly excludes Edge and all other Chromium browsers. "Not on mobile" is correct; "Edge" is not.</td>
+    </tr>
+  </table>
+  </div>
+
+  <h2><span class="sec-num">2</span>Update — four things gone stale</h2>
+  <div class="wrap">
+  <table>
+    <tr><th>Claim</th><th>Verdict</th><th>What changed</th></tr>
+    <tr>
+      <td><span class="tag t-chrome">Chrome</span> "Enterprise ships Chrome <b>off by default</b>" (§06 trap)</td>
+      <td class="v stale">STALE</td>
+      <td>Team and Enterprise now default <b>ON</b> (flipped ~Sept 2026). The real exception is <b>HIPAA</b> orgs, which stay off until an Owner enables.</td>
+    </tr>
+    <tr>
+      <td><span class="tag t-desk">Desktop</span> <b>Cowork</b> as a distinct built-in-browser host</td>
+      <td class="v stale">STALE-ing</td>
+      <td>Cowork is being folded into a unified "Claude" (Chat + Cowork in one conversation); default-on for most orgs <b>Feb 1 2027</b>. Docs now label the split "Legacy."</td>
+    </tr>
+    <tr>
+      <td><span class="tag t-cloud">Cloud</span> "Claude Code <b>on the web</b>" (§07)</td>
+      <td class="v stale">RENAMED</td>
+      <td>Now <b>"cloud sessions"</b> ("previously known as Claude Code on the web"). Same thing: isolated ephemeral VM, repo cloned in. GA Sept 2026, Pro/Max/Team.</td>
+    </tr>
+    <tr>
+      <td><span class="tag t-cloud">Cloud</span> Claude Code = CLI + desktop + web + VS&nbsp;Code/JetBrains (§07)</td>
+      <td class="v stale">INCOMPLETE</td>
+      <td>Also a <b>Mobile</b> Claude Code surface now (six, not five); the VS Code extension also covers forks (Cursor, Windsurf).</td>
+    </tr>
+  </table>
+  </div>
+
+  <h2><span class="sec-num">3</span>Soften — overstated or under-qualified</h2>
+  <ul>
+    <li><span class="tag t-desk">Desktop</span> <b>"Only Claude that reaches your machine."</b> True for local <em>files</em> and screen, but <b>Claude Code CLI also runs locally</b> — the capstone hedges this (CLI = "axis A, a place"); the index card and desktop standalone state it flatly. Gemini flagged the same point independently. Qualify to "the only <em>chat</em> surface."</li>
+    <li><span class="tag t-desk">Desktop</span> <b>"Mac / Win."</b> A <b>Linux desktop app (beta)</b> now exists — the claim understates platform coverage.</li>
+    <li><span class="tag t-mob">Mobile</span> <b>"Thinner than web only on artifact sharing and connector setup."</b> The connector-setup limit is real; the exclusive "only on those two" is unsourced — soften.</li>
+    <li><span class="tag t-mob">Mobile</span> <b>Camera / location, unconditional.</b> Location is unavailable to <b>Team/Enterprise</b>; camera is under-documented in primary sources. Don't state flatly.</li>
+    <li><span class="tag t-mob">Mobile</span> <b>Health "Pro+."</b> Precise gate is <b>Pro / Max / Ultra, US-only, read-only, beta</b>. Personal Finance is the same gate — and lives on web/desktop too, not mobile-only.</li>
+    <li><span class="tag t-web">Taxonomy</span> <b>Cloud floor "on web, desktop, mobile and Chrome."</b> Chrome is a separate <em>extension</em> surface; whether its side-panel has full Projects/artifacts parity is unverified. Soft flag — qualify rather than assert.</li>
+  </ul>
+
+  <h2><span class="sec-num">4</span>Confirmed — the load-bearing core holds</h2>
+  <ul>
+    <li><b>The two-axis model.</b> Desktop = machine reach; Chrome = act-as-signed-in-you; Mobile = sensors; Web = bare floor. Independently sound.</li>
+    <li><b>Desktop:</b> local files (delete prompts by default), local MCP + <code>.mcpb</code> bundles vs cloud connectors, install-artifact-as-app (Mac/Win), the isolated built-in browser, change-sharing only on web/desktop — all confirmed.</li>
+    <li><b>Chrome:</b> acts as the signed-in you with your logins; paid plans only; began as a 1,000-user Max research preview (Aug 2025) → GA every paid plan (Aug 2026); distinct from built-in browser and computer use — all confirmed.</li>
+    <li><b>Mobile:</b> mic/voice, Apple Health / Health Connect (read, beta, Pro/Max/Ultra, US), widgets, Shortcuts, and the Apple Watch app (Dec 2026, all plans; no Wear OS) — all confirmed.</li>
+    <li><b>Other places:</b> Claude Tag in Slack (Team/Ent, GA), Claude for M365 incl. Outlook (GA Dec 2026), Claude Meetings (Google Meet, beta), API/Console as the developer platform — all confirmed.</li>
+  </ul>
+
+  <div class="note">
+    <b>Three-way read.</b><br>
+    <span class="chip c-chrome" style="margin:4px 4px 2px 0">New</span> Independent sources add what single-sourcing couldn't: the computer-use gating is backwards, Chrome is Chrome-only, and Cowork is dissolving into a unified Claude by Feb 2027.<br>
+    <span class="chip c-web" style="margin:6px 4px 2px 0">Confirmed</span> The structural bet — two axes of reach plus a shared floor — survived four independent web agents and a second model. The docs' own "where this is shaky" sections correctly predicted the soft spots (Chrome platform, Health dates).<br>
+    <span class="chip c-cloud" style="margin:6px 4px 2px 0">Contradiction</span> "Desktop is the only machine-reaching Claude" sits against "Claude Code CLI runs on your machine." The capstone resolves it; the index and desktop standalone don't — an inconsistency <em>between</em> docs, not a single error.
+  </div>
+
+  <h2><span class="sec-num">5</span>Scope &amp; shelf life</h2>
+  <p>This checked the <b>load-bearing</b> claims — taxonomy, capability splits, plan/region gates. It deliberately did <b>not</b> chase every changelog micro-date ("Sheets left beta 17 Dec," "web search on-by-default 15 Jan 2027") — those aren't publicly verifiable and the docs already hedge them. The pace is the real caveat: between the docs' writing and this audit, computer-use gating, the Chrome defaults, and the Cowork merger all moved. Treat the whole set as current-to-publication with a shelf life of about a month.</p>
+
+  <hr>
+  <h2><span class="sec-num">+</span>Illustration prompt</h2>
+  <div class="imgmark">[ Image marker — optional hero ]</div>
+  <p class="foot" style="margin-bottom:4px">Nano Banana (NB2):</p>
+  <pre><code>A conceptual still of five translucent colored app panels arranged across a pale studio plane, with a magnifying lens passing over two of them and catching small red correction marks on their surface while the other three glow clean and verified. Rendered as a minimalist 3D editorial infographic with soft diffused studio lighting from the upper left. The composition is a three-quarter isometric view, centered, with generous negative space. Color palette emphasizes teal, cobalt blue, violet, forest green and a single warm orange accent on a bone-white ground. The mood is precise, investigative, quietly rigorous. No text, letters, or numerals anywhere.</code></pre>
+  <p class="foot" style="margin-bottom:4px">Midjourney:</p>
+  <pre><code>minimalist 3D editorial infographic, five translucent colored app panels on a pale plane, a magnifying lens over two of them revealing small red correction marks while three glow clean, three-quarter isometric, soft upper-left studio light, teal cobalt violet forest-green panels with one warm orange accent, bone-white ground, investigative rigorous mood, text-free, no logos --ar 16:9 --style raw --v 6.1</code></pre>
+
+  <p class="foot">Method: four parallel general-purpose web agents (one per cluster: Chrome, Desktop, Mobile, taxonomy), each cross-checking claims against current primary Anthropic docs (support.claude.com, claude.com/docs, code.claude.com, anthropic.com/news) <em>and</em> at least one independent source, plus a Gemini (gemini-2.5-flash) framing check. Verdicts: CONFIRMED / STALE / WRONG / UNVERIFIABLE.</p>
+  <p class="foot">Key sources: computer-use gating — <a href="https://support.claude.com/en/articles/14128542">support 14128542</a>, <a href="https://claude.com/changelog/computer-use-beta-team-enterprise">changelog (Nov 2026)</a>; Chrome platform/defaults — <a href="https://support.claude.com/en/articles/13065128">admin controls</a>, <a href="https://claude.com/blog/claude-in-chrome-generally-available">GA blog</a>; cloud sessions — <a href="https://code.claude.com/docs/en/claude-code-on-the-web">code.claude.com</a>; Cowork merger — <a href="https://claude.com/product/cowork">claude.com/product/cowork</a>; mobile Health — <a href="https://support.claude.com/en/articles/11869619">support 11869619</a>, <a href="https://www.anthropic.com/news/healthcare-life-sciences">healthcare news</a>; Linux + install-as-app — <a href="https://claude.com/download">claude.com/download</a>, <a href="https://claude.com/blog/install-as-app">install-as-app (Nov 2026)</a>.</p>
+</main>
+</body>
+</html>
